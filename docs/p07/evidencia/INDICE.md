@@ -15,7 +15,7 @@ Evidencias minimas de la guia: **Reporte** (`../lista-owasp.md`, `../pruebas.md`
 
 | Evidencia | Que demuestra | Archivo | Estado |
 |---|---|---|---|
-| Lista por categoria A01 a A10 con estado de cada control | Revision completa; seis hallazgos corregidos; riesgos declarados con motivo | `../lista-owasp.md` | VERIFICADO |
+| Lista por categoria A01 a A10 con estado de cada control | Revision completa; siete hallazgos corregidos (H1 a H7); riesgos declarados con motivo | `../lista-owasp.md` | VERIFICADO |
 | Revision automatizada: 46 controles sobre el repositorio y la API en marcha | Resultado reproducible (`Fallos: 0`; un PENDIENTE declarado) | `txt/15_revision_seguridad.txt` | VERIFICADO |
 | Arbol de dependencias | Base para revisar versiones (A06) | `txt/15b_dependencias.txt` | VERIFICADO |
 | Pruebas unitarias de los controles nuevos | `LimiteIntentosTest`, `SeguridadHttpTest` | `txt/02_pruebas_api_unitarias.txt` | VERIFICADO |
@@ -54,7 +54,7 @@ Evidencias minimas de la guia: **Reporte** (`../lista-owasp.md`, `../pruebas.md`
 |---|---|---|
 | Registro individual de Alejandro Pacheco Luna: aportaciones, decision defendida, defecto encontrado | `../individual/P07_PACHECO_ALEJANDRO.md` | ENTREGADO |
 | Registros de los otros integrantes | `../individual/` (cada quien entrega el suyo) | PENDIENTE |
-| Bitacora del incremento | `../../bitacora.md`, entradas 43 a 50 | VERIFICADO |
+| Bitacora del incremento | `../../bitacora.md`, entradas 43 a 53 | VERIFICADO |
 | Historial de commits | `git log --format='%h %an %ad %s' --date=short 2f3f8a7..HEAD` | VERIFICADO |
 
 ## Capturas

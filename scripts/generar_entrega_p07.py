@@ -88,6 +88,7 @@ def equipo():
         ("H4", "JWT_SECRET e IOT_CLAVE con valor vacío por omisión en compose", "La API arrancaba con un secreto al azar (sesiones perdidas en cada reinicio) y con la ingesta cerrada sin que nadie lo notara", ":? en compose: sin docker/.env no arranca; .env.example con instrucciones para generar el secreto", "revisar_seguridad.sh; primera corrida del verificador (ver defecto 49)"),
         ("H5", "Sin límite de tamaño de cabeceras ni de cuerpo", "Cuerpos desmedidos hacia la API", "server.max-http-header-size=16KB, max-swallow-size=64KB, client_max_body_size 64k", "revisar_seguridad.sh (observación de 5000 caracteres → 400)"),
         ("H6", "Swagger no se podía apagar", "Documentación expuesta fuera del laboratorio", "SWAGGER_HABILITADO=false apaga swagger-ui y api-docs", "application.properties"),
+        ("H7", "Al activar la CSP, el cliente compilado traía un manejador en línea (onload=\"this.media='all'\") que el CLI de Angular agrega al incrustar el CSS crítico; la CSP lo bloqueaba y la hoja de estilos global no cargaba", "Lo encontró la propia comprobación de la CSP en la pila Docker", "inlineCritical: false en angular.json (producción)", "recorrido por nginx sin errores de consola (16_cabeceras_nginx.txt)"),
     ], anchos=[0.8, 3.2, 3.6, 5.4, 3.5], tam=8.5)
 
     d.h("5. Riesgos declarados y no corregidos")
@@ -138,6 +139,8 @@ def equipo():
         ("48", "H1 a H6 de la lista OWASP", "revisión OWASP", "ver sección 4"),
         ("48", "Dos falsos positivos de revisar_seguridad.sh", "primera corrida estática", "leer solo líneas de código; reconocer el formato de usuarios.properties"),
         ("49", "La primera corrida de verify P07 no levantó el broker: un docker/.env anterior a P07 no tenía JWT_SECRET y compose valida todas las variables", "08d_broker_mqtt.txt", "el verificador completa un .env viejo con las variables nuevas"),
+        ("51", "Con la CSP activa el cliente traía onload inline (CSS crítico del CLI) y la hoja global no cargaba (H7)", "recorrido por nginx (errores de consola)", "inlineCritical: false"),
+        ("52", "La API en Docker perdía la suscripción MQTT: clientId fijo con sesión persistente (dos instancias se expulsaban) y suscripción bloqueante en el callback", "recorrido por nginx (0 de 5 en línea)", "cleanSession=true, id por instancia, suscripción en hilo aparte; 5 de 5 en línea"),
     ], anchos=[1.5, 6, 3.5, 5.5], tam=8.5)
 
     d.h("9. Guía de despliegue y rollback")
