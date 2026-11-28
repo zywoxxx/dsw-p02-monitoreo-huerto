@@ -1,0 +1,48 @@
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.alertas.AlertaControllerTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.381 s - in mx.uv.dsw.huerto.api.alertas.AlertaControllerTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.anotaciones.AnotacionControllerTest
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.343 s - in mx.uv.dsw.huerto.api.anotaciones.AnotacionControllerTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.anotaciones.ReglasAnotacionTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s - in mx.uv.dsw.huerto.api.anotaciones.ReglasAnotacionTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.lecturas.LecturaControllerTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.372 s - in mx.uv.dsw.huerto.api.lecturas.LecturaControllerTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.lecturas.ReglasLecturaTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s - in mx.uv.dsw.huerto.api.lecturas.ReglasLecturaTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.seguridad.LimiteIntentosTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in mx.uv.dsw.huerto.api.seguridad.LimiteIntentosTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.seguridad.SeguridadHttpTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s - in mx.uv.dsw.huerto.api.seguridad.SeguridadHttpTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.seguridad.TokenServiceTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s - in mx.uv.dsw.huerto.api.seguridad.TokenServiceTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.telemetria.IngestaServiceTest
+-------------------------------------------------------------------------------
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.056 s - in mx.uv.dsw.huerto.api.telemetria.IngestaServiceTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.telemetria.ReglasTelemetriaTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s - in mx.uv.dsw.huerto.api.telemetria.ReglasTelemetriaTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.telemetria.TelemetriaControllerTest
+-------------------------------------------------------------------------------
+Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.259 s - in mx.uv.dsw.huerto.api.telemetria.TelemetriaControllerTest
+-------------------------------------------------------------------------------
+Test set: mx.uv.dsw.huerto.api.zonas.ZonaControllerTest
+-------------------------------------------------------------------------------
+Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.193 s - in mx.uv.dsw.huerto.api.zonas.ZonaControllerTest

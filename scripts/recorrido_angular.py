@@ -25,8 +25,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 RAIZ = Path(__file__).resolve().parent.parent
-IMG = Path(os.environ["IMG_DIR"]) if os.environ.get("IMG_DIR") else RAIZ / "docs" / "p05" / "evidencia" / "img"
-TXT = Path(os.environ["EVID_DIR"]) if os.environ.get("EVID_DIR") else RAIZ / "docs" / "p05" / "evidencia" / "txt"
+IMG = Path(os.environ["IMG_DIR"]) if os.environ.get("IMG_DIR") else RAIZ / "docs" / "p06" / "evidencia" / "img"
+TXT = Path(os.environ["EVID_DIR"]) if os.environ.get("EVID_DIR") else RAIZ / "docs" / "p06" / "evidencia" / "txt"
 IMG.mkdir(parents=True, exist_ok=True)
 TXT.mkdir(parents=True, exist_ok=True)
 WEB = os.environ.get("WEB_URL", "http://localhost:4200").rstrip("/")
@@ -378,6 +378,49 @@ def main():
             ("aviso del rol", page.is_visible("#aviso-rol-alertas")),
         ])
 
+        # ---- P06: dashboard de la fuente IoT (el verificador corrio el simulador por MQTT antes del recorrido)
+        page.goto(WEB + "/dashboard")
+        page.wait_for_selector("#dispositivos .dispositivo")
+        page.wait_for_selector("#grafica, #sin-serie", timeout=20000)
+        tarjetas = page.locator("#dispositivos .dispositivo").count()
+        con_valor = page.locator("#dispositivos .dispositivo .valor").filter(has_not_text="-").count()
+        caso("Dashboard IoT: estado de la fuente, una tarjeta por dispositivo con ultimo valor y estado, bitacora de eventos", [
+            ("estado del broker visible", page.is_visible("#estado-mqtt")),
+            ("5 tarjetas de dispositivo", tarjetas == 5),
+            ("tarjetas con ultimo valor", con_valor >= 1),
+            ("etiqueta de estado en cada tarjeta", page.locator("#dispositivos .dispositivo .etiqueta").count() >= tarjetas),
+            ("bitacora con eventos", page.locator("#tabla-eventos tbody tr").count() > 0),
+            ("marca de actualizacion periodica", page.is_visible("#ultima-actualizacion")),
+        ])
+        captura(page, "21_dashboard.png")
+
+        page.click("#dispositivos .dispositivo[data-codigo='SEN-A-TEMP-01']")
+        page.wait_for_selector("#serie h2:has-text('SEN-A-TEMP-01')", timeout=15000)
+        # la serie del sensor elegido llega en una peticion aparte; se espera a que aparezca el punto con alerta (la lectura 38)
+        page.wait_for_selector("#grafica circle.punto-alerta", timeout=20000)
+        puntos = page.locator("#grafica circle").count()
+        con_alerta = page.locator("#grafica circle.punto-alerta").count()
+        caso("Serie temporal de SEN-A-TEMP-01: grafica con puntos, umbral y los puntos con alerta marcados", [
+            ("hay puntos", puntos > 0),
+            ("hay puntos con alerta (la lectura 38 del recorrido)", con_alerta > 0),
+            ("lineas de umbral", page.locator("#grafica line.umbral").count() == 2),
+        ])
+
+        page.select_option("#filtro-evento", "rechazado")
+        page.wait_for_function("() => [...document.querySelectorAll('#tabla-eventos tbody tr')].every(tr => tr.dataset.estado === 'rechazado')")
+        filas = page.locator("#tabla-eventos tbody tr")
+        caso("Bitacora filtrada a rechazados: cada fila muestra el valor recibido y el motivo del rechazo", [
+            ("hay rechazos", filas.count() > 0),
+            ("cada fila con motivo", all(" - " in filas.nth(i).locator(".motivo").inner_text() for i in range(filas.count()))),
+        ])
+        captura(page, "22_dashboard_rechazados.png")
+
+        page.select_option("#filtro-evento", "desconexion")
+        page.wait_for_timeout(1500)
+        desconexiones = page.locator("#tabla-eventos tbody tr").count()
+        log(f"     desconexiones visibles en la bitacora: {desconexiones}")
+        captura(page, "23_dashboard_desconexiones.png")
+
         page.evaluate("""() => {
             const s = JSON.parse(sessionStorage.getItem('huerto.sesion'));
             s.token = s.token.slice(0, -4) + 'AAAA';
@@ -389,15 +432,15 @@ def main():
             ("aviso de sesion no valida", page.is_visible("#aviso-expirada")),
             ("sesion borrada", page.evaluate("sessionStorage.getItem('huerto.sesion')") is None),
         ])
-        captura(page, "21_token_invalido.png")
+        captura(page, "24_token_invalido.png")
 
         page.set_viewport_size({"width": 1280, "height": 1100})
         page.goto(API + "/swagger-ui.html")
         page.wait_for_selector(".opblock-summary", timeout=30000)
         caso("Documentacion generada por springdoc disponible en /swagger-ui.html", [
-            ("las 13 operaciones del contrato visibles", page.locator(".opblock-summary").count() >= 13),
+            ("las 18 operaciones del contrato visibles", page.locator(".opblock-summary").count() >= 18),
         ])
-        captura(page, "22_swagger_ui.png")
+        captura(page, "25_swagger_ui.png")
 
         navegador.close()
 

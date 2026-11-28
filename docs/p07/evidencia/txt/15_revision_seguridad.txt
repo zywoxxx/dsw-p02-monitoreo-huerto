@@ -1,0 +1,67 @@
+revisar_seguridad.sh - 2026-11-27T21:44:42-06:00 - commit d42da08 - API http://localhost:8081
+
+== A02/A05 Secretos y configuracion versionada ==
+   VERIFICADO    | docker/.env no esta versionado (solo docker/.env.example)
+   VERIFICADO    | .gitignore cubre docker/.env, setenv.* y *.log
+   VERIFICADO    | sin archivos de llaves ni setenv versionados
+   VERIFICADO    | application.properties solo referencia variables de entorno para conexion, secreto, clave IoT y MQTT
+   VERIFICADO    | compose exige JWT_SECRET (sin valor por omision)
+   VERIFICADO    | compose exige IOT_CLAVE
+   VERIFICADO    | compose exige MQTT_PASSWORD para el broker
+   VERIFICADO    | usuarios.properties guarda rol, iteraciones, sal y hash PBKDF2; no contrasenas
+   VERIFICADO    | sin secretos literales en el codigo fuente (las contrasenas de laboratorio solo estan en pruebas y README)
+
+== A05 Configuracion segura de la API ==
+   VERIFICADO    | sin trazas en las respuestas de error
+   VERIFICADO    | el arranque no escribe equipo ni usuario del sistema en el registro
+   VERIFICADO    | CORS con un solo origen configurable, sin comodin
+   VERIFICADO    | sin actuator expuesto
+   VERIFICADO    | la API no arranca con un JWT_SECRET de menos de 32 caracteres
+   VERIFICADO    | firma del token y clave de dispositivo comparadas en tiempo constante
+   VERIFICADO    | limite de intentos de acceso configurado
+   VERIFICADO    | filtro de cabeceras de seguridad presente
+
+== A03 Inyeccion y validacion de entradas (revision de codigo) ==
+   VERIFICADO    | SQL de los repositorios con parametros con nombre; sin concatenar valores del usuario
+   VERIFICADO    | validacion de forma en el servidor para lecturas, anotaciones y telemetria
+   VERIFICADO    | el cliente no usa innerHTML (Angular escapa las salidas)
+
+== A05/A08 Contenedores y nginx ==
+   VERIFICADO    | la API corre con usuario sin privilegios en su contenedor
+   VERIFICADO    | el simulador corre sin privilegios
+   VERIFICADO    | imagenes base con version fija (sin latest)
+   VERIFICADO    | compose sin privileged ni montajes del socket de Docker
+   VERIFICADO    | nginx no publica su version
+   VERIFICADO    | nginx envia CSP, X-Frame-Options, X-Content-Type-Options y Referrer-Policy
+   VERIFICADO    | el broker MQTT no admite conexiones anonimas
+   VERIFICADO    | la API no publica puerto al equipo; solo nginx
+
+== A06 Componentes y versiones (declaracion) ==
+   Spring Boot 2.7.18, Java 11, Angular 16.2.0, PostgreSQL 16, Mosquitto 2.0, Paho 1.2.5, postgresql .
+42.7.2
+   PENDIENTE     | Spring Boot 2.7 y Angular 16 estan fuera de soporte gratuito; los fija la EE (Java 11). Riesgo declarado, no corregido; mitigado con validacion propia, sin actuator y red cerrada
+   VERIFICADO    | arbol de dependencias guardado (15b_dependencias.txt)
+
+== API en marcha: http://localhost:8081 ==
+   VERIFICADO    | cabecera X-Content-Type-Options: nosniff
+   VERIFICADO    | cabecera X-Frame-Options: DENY
+   VERIFICADO    | cabecera Cache-Control: no-store en /api
+   VERIFICADO    | sin cabecera Server que revele el servidor
+   VERIFICADO    | las respuestas de error no exponen trazas ni clases
+   VERIFICADO    | sin token: 401
+   VERIFICADO    | token con firma alterada: 401
+   VERIFICADO    | COORDINACION no registra lecturas: 403
+   VERIFICADO    | OBSERVADOR no atiende alertas: 403
+   VERIFICADO    | ingesta IoT sin clave de dispositivo: 401
+   VERIFICADO    | valor no numerico: 400
+   VERIFICADO    | valor fuera del rango fisico: 422
+   VERIFICADO    | observacion de 5000 caracteres: 400
+   (Content-Type text/plain -> 500)
+   VERIFICADO    | preflight CORS de un origen ajeno: 403
+   VERIFICADO    | tras 5 fallos de acceso el origen recibe 429 (limite de intentos)
+   VERIFICADO    | otro origen sigue pudiendo entrar
+   swagger-ui: 200 (laboratorio; SWAGGER_HABILITADO=false lo apaga en otro entorno)
+
+== Resumen ==
+Fallos: 0
+RESULTADO: VERIFICADO

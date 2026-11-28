@@ -2,6 +2,8 @@ package mx.uv.dsw.huerto.api.telemetria;
 
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import javax.annotation.PreDestroy;
 
@@ -43,6 +45,11 @@ public class MqttSuscriptor implements MqttCallbackExtended {
     private final String usuario;
     private final String contrasena;
     private final String clienteId;
+    private final ExecutorService hilos = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "mqtt-suscripcion");
+        t.setDaemon(true);
+        return t;
+    });
     private MqttClient cliente;
     private volatile boolean conectado;
     private volatile OffsetDateTime ultimoMensaje;
@@ -52,7 +59,7 @@ public class MqttSuscriptor implements MqttCallbackExtended {
                           @Value("${huerto.mqtt.url}") String url,
                           @Value("${huerto.mqtt.usuario:}") String usuario,
                           @Value("${huerto.mqtt.contrasena:}") String contrasena,
-                          @Value("${huerto.mqtt.cliente:huerto-api}") String clienteId) {
+                          @Value("${huerto.mqtt.cliente:}") String clienteId) {
         this.ingesta = ingesta;
         this.json = json;
         this.url = url;
@@ -64,10 +71,14 @@ public class MqttSuscriptor implements MqttCallbackExtended {
     @EventListener(ApplicationReadyEvent.class)
     public void conectar() {
         try {
-            cliente = new MqttClient(url, clienteId, new MemoryPersistence());
+            // Un identificador distinto por instancia: dos clientes con el mismo id se expulsan entre si en el broker
+            String id = clienteId.isBlank() ? "huerto-api-" + Long.toHexString(System.nanoTime() & 0xffffffL) : clienteId;
+            cliente = new MqttClient(url, id, new MemoryPersistence());
             MqttConnectOptions opciones = new MqttConnectOptions();
             opciones.setAutomaticReconnect(true);
-            opciones.setCleanSession(false);
+            // Sesion limpia: lo que se publique mientras la API esta caida no se encola; el dashboard lo refleja como
+            // SIN_SENAL y la fuente sigue publicando. Una sesion persistente con id repetido dejaba la suscripcion colgada.
+            opciones.setCleanSession(true);
             opciones.setConnectionTimeout(10);
             opciones.setKeepAliveInterval(20);
             if (!usuario.isBlank()) {
@@ -87,12 +98,16 @@ public class MqttSuscriptor implements MqttCallbackExtended {
     @Override
     public void connectComplete(boolean reconexion, String servidor) {
         conectado = true;
-        try {
-            cliente.subscribe(new String[] {TEMA_TELEMETRIA + "+", TEMA_ESTADO + "+"}, new int[] {1, 1});
-            LOG.info("MQTT suscrito a {}+ y {}+ ({})", TEMA_TELEMETRIA, TEMA_ESTADO, reconexion ? "reconexion" : "primera conexion");
-        } catch (MqttException e) {
-            LOG.error("No fue posible suscribirse: {}", e.getMessage());
-        }
+        // La suscripcion espera el SUBACK, que llega por el mismo hilo que ejecuta este callback: se hace aparte
+        // para no bloquearlo (con el bloqueo, Paho agotaba el tiempo de espera y la API quedaba sin suscripcion).
+        hilos.execute(() -> {
+            try {
+                cliente.subscribe(new String[] {TEMA_TELEMETRIA + "+", TEMA_ESTADO + "+"}, new int[] {1, 1});
+                LOG.info("MQTT suscrito a {}+ y {}+ ({})", TEMA_TELEMETRIA, TEMA_ESTADO, reconexion ? "reconexion" : "primera conexion");
+            } catch (MqttException e) {
+                LOG.error("No fue posible suscribirse: {}", e.getMessage());
+            }
+        });
     }
 
     @Override
@@ -162,6 +177,7 @@ public class MqttSuscriptor implements MqttCallbackExtended {
 
     @PreDestroy
     public void cerrar() {
+        hilos.shutdownNow();
         try {
             if (cliente != null && cliente.isConnected()) {
                 cliente.disconnect();

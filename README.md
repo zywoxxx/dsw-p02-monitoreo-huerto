@@ -6,7 +6,9 @@ umbral operativo y permite anotaciones por rol. Todos los datos son ficticios.
 
 | Incremento | Estado | Tecnologia | WAR / contexto |
 |---|---|---|---|
-| **P05 (actual)** - integracion Web 3.0 | `verify-module.sh M05` -> VERIFICADO el 2026-10-21 (64 casos del contrato, 23 en navegador, 37 pruebas de la API, 9 del cliente) | Las 13 operaciones del contrato 0.5.0 implementadas: zonas, alertas con cambio de estado (`PATCH`), anotaciones; migracion `sql/04` | mismos puertos que P04; `./scripts/demo_p05.sh` levanta todo |
+| **P07 (actual)** - seguridad, pruebas y despliegue | `verify-module.sh P07` (ver `docs/p07/verificacion.md`) | Lista OWASP aplicada (7 hallazgos corregidos), 429 por intentos, cabeceras y CSP, secretos obligatorios en Docker, guia de despliegue con rollback | mismos contenedores |
+| P06 - Web 4.0 IoT | `verify-module.sh P06` (ver `docs/p06/verificacion.md`) | Simulador Python + Mosquitto (MQTT) + ingesta en la API + tabla `evento_iot` + dashboard Angular con serie temporal; contrato 0.6.0 (18 operaciones) | `--profile iot` agrega broker y simulador |
+| P05 - integracion Web 3.0 | `verify-module.sh M05` -> VERIFICADO el 2026-10-21 (64 casos del contrato, 23 en navegador, 37 pruebas de la API, 9 del cliente) | Las 13 operaciones del contrato 0.5.0 implementadas: zonas, alertas con cambio de estado (`PATCH`), anotaciones; migracion `sql/04` | mismos puertos que P04; `./scripts/demo_p05.sh` levanta todo |
 | P04 - Web 3.0 | `verify-module.sh M04` -> VERIFICADO el 2026-09-29 y el 2026-10-09 (30 casos del contrato, 12 en navegador, 16 pruebas de la API, 5 del cliente) | Angular 16.2.12 + API REST Spring Boot 2.7.18 (Java 11) + PostgreSQL 16; contrato OpenAPI 3.0.3 | `frontend-angular/` en `http://localhost:4200`, `api-spring/` en `http://localhost:8081` |
 | P03 - Web 2.0 | `verify-module.sh M03` -> VERIFICADO el 2026-09-25 (26 casos en navegador, 21 pruebas unitarias) | JSF 2.3 (Mojarra 2.3.9) + PrimeFaces 12 + CDI (Weld 3.1.9) sobre Tomcat 9.0.115; JDBC a PostgreSQL 16 | `web2.war` -> `http://localhost:8080/web2/` |
 | P02 - Web 1.0 | VERIFICADO el 2026-09-11; evidencia conservada en `docs/evidencia/` y `docs/entrega/` | JSP/Servlet 4.0 sobre Tomcat 9; mismo modelo y misma base | `web1.war` (historial de git hasta `832f377`) |
@@ -25,6 +27,8 @@ Roles funcionales del PR09: **observador** (captura lecturas y anota), **respons
 | Docker | cualquiera reciente | levantar PostgreSQL con `docker compose` (opcional si ya tienes PostgreSQL) |
 | Git Bash o bash, `curl`, `unzip` | - | scripts de verificacion |
 | Python 3.11 + Playwright | para `verify-module.sh M03` y `pruebas_jsf.py` | recorrido de aceptacion en navegador real |
+| Python: `paho-mqtt` | P06: el simulador publica por MQTT | `python -m pip install paho-mqtt` |
+| Mosquitto 2 (imagen `eclipse-mosquitto:2.0`) | P06: broker MQTT local en Docker | perfil `iot` de `docker-compose.yml` |
 | Node.js | 18.20.8 (npm 10) | P04: compilar y servir el cliente Angular |
 | Angular CLI | 16.2.x (se instala con `npm ci`, no hace falta global) | P04 |
 | Python: `pyyaml`, `openapi-spec-validator`, `jsonschema` | - | P04: validar el contrato y las respuestas |
@@ -368,7 +372,111 @@ Sin `--profile app`, `docker compose up -d` levanta solo la base, como en los in
 `verify-module.sh`, `demo_p05.sh` y los scripts siguen funcionando igual. Para probar el contrato contra la pila en
 Docker: `API_URL=http://localhost ORIGEN_WEB=http://localhost python scripts/pruebas_api.py`.
 
-## 10. Equipo
+## 10. P06: fuente IoT simulada, MQTT y dashboard (Web 4.0)
+
+P06 agrega la fuente IoT que la ficha dejaba para Web 4.0: un **simulador** (`scripts/simulador_iot.py`) publica
+cada 5 s, por **MQTT** (Mosquitto local en Docker, con usuario y contrasena), lecturas ficticias de los cinco
+sensores de la semilla; la **API** las recibe (`MqttSuscriptor`), las valida, guarda las aceptadas en `lectura` con
+`origen = 'simulado'` (y su alerta si salen del umbral) y registra todo mensaje, aceptado o rechazado con su motivo,
+en la bitacora `evento_iot`; el **dashboard** (`/dashboard` en el cliente) muestra el estado de la fuente, una tarjeta
+por dispositivo (ultimo valor; en linea, sin senal, desconectado), la serie temporal con el umbral y la bitacora.
+Tambien hay ingesta por HTTP (`POST /api/telemetria` con la cabecera `X-Clave-Dispositivo`) con la misma validacion.
+
+| Documento | Contenido |
+|---|---|
+| `docs/p06/arquitectura.md` | Flujo, esquema de telemetria, frecuencia, datos anomalos, desconexion, seguridad, decisiones D18 a D25 |
+| `docs/p06/modelo-datos.md` | Tabla `evento_iot`, migracion, consultas temporales |
+| `docs/p06/trazabilidad-r06.md` | RF -> componente -> prueba -> evidencia -> criterio R06 |
+| `docs/p06/verificacion.md` | Estados VERIFICADO / NO_VERIFICADO / PENDIENTE, fallos y limitaciones |
+| `docs/p06/evidencia/INDICE.md` | Evidencia frente a cada criterio de R06 |
+
+### 10.1 Preparar la base y el broker
+
+```bash
+cp docker/.env.example docker/.env                       # una vez; valores de laboratorio (MQTT_USER, MQTT_PASSWORD, IOT_CLAVE...)
+docker compose -f docker/docker-compose.yml --profile iot up -d mqtt    # PostgreSQL (si no estaba) + Mosquitto en localhost:1883
+docker exec -i dsw-p02-huerto-db psql -U huerto_app -d huerto_db -v ON_ERROR_STOP=1 < sql/05_p06_evento_iot.sql   # base de P05: migracion
+python -m pip install paho-mqtt                          # el simulador lo necesita (modo MQTT)
+```
+
+### 10.2 Ejecutar en el equipo (desarrollo)
+
+```bash
+# API (terminal 1): a las variables de la seccion 7.2 se agregan las de la fuente
+export MQTT_URL=tcp://localhost:1883 MQTT_USER=huerto_iot MQTT_PASSWORD=huerto_iot_dev
+export IOT_CLAVE=clave-dispositivo-de-laboratorio IOT_INTERVALO=5
+mvn -f api-spring/pom.xml clean package && java -jar api-spring/target/api-spring.jar
+
+# Simulador (terminal 2): cada 5 s, 15 % de datos anomalos, hasta Ctrl+C
+python scripts/simulador_iot.py --usuario huerto_iot --contrasena huerto_iot_dev
+python scripts/simulador_iot.py --intervalo 2 --duracion 60 --anomalias 0.3     # mas rapido y con mas anomalias
+python scripts/simulador_iot.py --desconectar-tras 20                            # se corta sin avisar: el broker publica la ultima voluntad
+python scripts/simulador_iot.py --modo http --clave clave-dispositivo-de-laboratorio   # sin broker, por POST /api/telemetria
+
+# Cliente (terminal 3)
+cd frontend-angular && npx ng serve                      # http://localhost:4200/dashboard
+```
+
+Sin `MQTT_URL` la API no intenta conectar al broker (el dashboard dice `DESHABILITADO`); sin `IOT_CLAVE` la ingesta
+HTTP queda cerrada. Si el broker se cae, la API sigue sirviendo y reconecta sola.
+
+### 10.3 Todo en Docker (seis contenedores)
+
+```bash
+docker compose -f docker/docker-compose.yml --profile app --profile iot up -d --build
+docker compose -f docker/docker-compose.yml --profile iot logs -f simulador     # ver lo que publica
+docker compose -f docker/docker-compose.yml --profile app --profile iot down    # detiene todo; los volumenes se conservan
+```
+
+`http://localhost/dashboard`. El simulador del contenedor usa `IOT_INTERVALO` e `IOT_ANOMALIAS` de `docker/.env`.
+
+### 10.4 Probar la ingesta sin el simulador
+
+```bash
+AHORA=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+curl -s -i -X POST http://localhost:8081/api/telemetria -H "Content-Type: application/json" -H "X-Clave-Dispositivo: clave-dispositivo-de-laboratorio"   -d "{\"dispositivo\":\"SEN-A-TEMP-01\",\"instante\":\"$AHORA\",\"variable\":\"Temperatura ambiente\",\"unidad\":\"C\",\"valor\":\"36.5\"}"   # 201 + alerta ALTA
+# con "valor":"150" -> 422 fuera del rango fisico; con "valor":"error" -> 422 no numerico; sin la cabecera -> 401
+docker exec dsw-p02-huerto-mqtt mosquitto_sub -u huerto_iot -P huerto_iot_dev -v -t 'huerto/#'     # ver los mensajes reales del broker
+```
+
+### 10.5 Verificar y limpiar
+
+```bash
+./scripts/verify-module.sh P06        # con la API y el cliente detenidos; levanta el broker, corre el simulador, prueba y apaga
+./scripts/cleanup.sh                  # retira lecturas simuladas de la fuente, la bitacora evento_iot y los datos de prueba
+```
+
+La guia de la EE llama M05 al modulo que agrupa P06 y P07 y pide `verify-module.sh M05`; en este repositorio `M05`
+ya era la verificacion de P05, por eso la de P06 se invoca con `P06` (hace lo de `M05` y ademas: migracion `sql/05`,
+broker, simulador por MQTT con corte brusco, captura de los mensajes reales del broker, casos de telemetria del
+contrato y el dashboard en el recorrido de navegador). La evidencia queda en `docs/p06/evidencia/`.
+
+## 11. P07: seguridad basica, pruebas y despliegue
+
+P07 no agrega funciones: revisa el proyecto con la lista OWASP Top 10, corrige lo que faltaba, formaliza las pruebas y
+deja una guia de despliegue reproducible.
+
+| Documento | Contenido |
+|---|---|
+| `docs/p07/lista-owasp.md` | Lista de comprobacion por categoria, siete hallazgos corregidos (H1 a H7) y riesgos declarados |
+| `docs/p07/pruebas.md` | Las cinco pruebas de la consigna (2 positivas, 2 negativas, 1 extremo a extremo), inventario completo y tabla de defectos corregidos |
+| `docs/p07/despliegue.md` | Guia de despliegue en Docker sin credenciales reales, respaldo y rollback |
+| `docs/p07/verificacion.md`, `docs/p07/evidencia/INDICE.md` | Estados y evidencia frente a R07 |
+| `docs/p07/individual/` | Evidencia individual de contribucion (`P07_APELLIDO_NOMBRE`) |
+
+Lo que cambio en el codigo y la configuracion:
+
+- **Limite de intentos de acceso**: 5 fallos por minuto desde un origen -> 429 con `Retry-After` (`ACCESO_MAX_INTENTOS`, `ACCESO_VENTANA_SEGUNDOS`).
+- **Cabeceras de seguridad** en todas las respuestas de la API (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` y CSP cerrada en `/api`) y en nginx (`server_tokens off`, CSP del cliente, `client_max_body_size 64k`).
+- **Secretos obligatorios en Docker**: `JWT_SECRET` e `IOT_CLAVE` ya no tienen valor por omision; van en `docker/.env` (no versionado). `SWAGGER_HABILITADO=false` apaga la documentacion fuera del laboratorio.
+- **Lista de seguridad automatizada**: `./scripts/revisar_seguridad.sh` (46 controles sobre el repositorio y la API en marcha), incluida en `./scripts/verify-module.sh P07`.
+
+```bash
+./scripts/verify-module.sh P07        # todo lo de P06 mas la lista de seguridad contra la API en marcha
+API_URL=http://localhost:8081 ./scripts/revisar_seguridad.sh    # solo la lista, con la API arrancada
+```
+
+## 12. Equipo
 
 | Responsabilidad | Integrante | GitHub |
 |---|---|---|

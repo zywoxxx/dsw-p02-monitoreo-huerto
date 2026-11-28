@@ -23,7 +23,11 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiError> api(ApiException e) {
-        return ResponseEntity.status(e.getEstado()).body(new ApiError(e.getCodigo(), e.getMessage(), e.getErrores()));
+        ResponseEntity.BodyBuilder respuesta = ResponseEntity.status(e.getEstado());
+        if (e.getEstado() == HttpStatus.TOO_MANY_REQUESTS) {
+            respuesta.header("Retry-After", "60");
+        }
+        return respuesta.body(new ApiError(e.getCodigo(), e.getMessage(), e.getErrores()));
     }
 
     /** JSON mal formado o un valor que no es del tipo esperado (por ejemplo "valor": "abc"). */

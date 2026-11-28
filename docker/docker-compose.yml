@@ -2,13 +2,16 @@
 #
 #   docker compose -f docker/docker-compose.yml up -d                    solo PostgreSQL (como en P02 a P05)
 #   docker compose -f docker/docker-compose.yml --profile app up -d --build   todo: PostgreSQL + API + nginx con Angular
-#   docker compose -f docker/docker-compose.yml --profile app down          detiene todo; el volumen de datos se conserva
+#   docker compose -f docker/docker-compose.yml --profile app --profile iot up -d --build   lo anterior + broker MQTT + simulador (P06)
+#   docker compose -f docker/docker-compose.yml --profile app --profile iot down             detiene todo; el volumen de datos se conserva
+#   Los perfiles iot y app requieren docker/.env (copiar docker/.env.example): sin MQTT_USER/MQTT_PASSWORD el broker no arranca.
 #
 # Los tres servicios comparten la red "huerto". Solo nginx expone un puerto al equipo (WEB_PORT, 80 por
 # omision): sirve el cliente Angular y reenvia /api a la API. La API y la base no se exponen fuera de la red
 # (la base conserva el puerto 5436 solo para psql y los scripts de verificacion).
-# Los scripts de sql/ se ejecutan en orden la PRIMERA vez que se crea el volumen. Las credenciales son de
-# laboratorio; se pueden sobreescribir con docker/.env (ver .env.example) y NUNCA deben ser credenciales reales.
+# Los scripts de sql/ se ejecutan en orden la PRIMERA vez que se crea el volumen. Las credenciales de la base son de
+# laboratorio y se cambian en docker/.env (ver .env.example); NUNCA deben ser credenciales reales. Desde P07 el
+# secreto del token (JWT_SECRET) y la clave de dispositivo (IOT_CLAVE) no tienen valor por omision: van en docker/.env.
 name: dsw-p02-huerto
 
 services:
@@ -38,17 +41,25 @@ services:
     build:
       context: ..
       dockerfile: api-spring/Dockerfile
-    image: huerto-api:0.5.0
+    image: huerto-api:0.6.0
     container_name: dsw-p02-huerto-api
     restart: unless-stopped
     environment:
       DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-huerto_db}
       DB_USER: ${POSTGRES_USER:-huerto_app}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-huerto_dev}
-      JWT_SECRET: ${JWT_SECRET:-}
+      # P07: en Docker el secreto es obligatorio y viene de docker/.env (no versionado); sin el, compose no arranca la API
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET (32 caracteres o mas) en docker/.env}
       # Detras de nginx cliente y API comparten origen; este valor solo importa si se llama a la API desde otro origen
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
       PORT: "8081"
+      # P06: fuente IoT. Si el perfil iot no esta levantado, la API reintenta la conexion sola y sigue sirviendo
+      MQTT_URL: ${MQTT_URL:-tcp://mqtt:1883}
+      MQTT_USER: ${MQTT_USER:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      MQTT_CLIENT_ID: huerto-api-docker
+      IOT_CLAVE: ${IOT_CLAVE:?Define IOT_CLAVE en docker/.env}
+      IOT_INTERVALO: ${IOT_INTERVALO:-5}
     expose: ["8081"]
     networks: [huerto]
     depends_on:
@@ -60,7 +71,7 @@ services:
     build:
       context: ..
       dockerfile: frontend-angular/Dockerfile
-    image: huerto-web:0.5.0
+    image: huerto-web:0.6.0
     container_name: dsw-p02-huerto-web
     restart: unless-stopped
     ports:
@@ -70,9 +81,51 @@ services:
       api:
         condition: service_healthy
 
+  mqtt:
+    profiles: [iot]
+    image: eclipse-mosquitto:2.0
+    container_name: dsw-p02-huerto-mqtt
+    restart: unless-stopped
+    environment:
+      MQTT_USER: ${MQTT_USER:?Define MQTT_USER en docker/.env}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:?Define MQTT_PASSWORD en docker/.env}
+    entrypoint: ["/bin/sh", "/mosquitto/entrypoint.sh"]
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/entrypoint.sh:/mosquitto/entrypoint.sh:ro
+      - mqttdata:/mosquitto/data
+    ports:
+      - "${MQTT_PORT:-1883}:1883"        # solo para correr el simulador o la API fuera de Docker
+    networks: [huerto]
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h localhost -u \"$$MQTT_USER\" -P \"$$MQTT_PASSWORD\" -t '$$SYS/#' -C 1 -W 3 >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  simulador:
+    profiles: [iot]
+    build:
+      context: ..
+      dockerfile: docker/simulador/Dockerfile
+    image: huerto-simulador:0.6.0
+    container_name: dsw-p02-huerto-simulador
+    restart: unless-stopped
+    environment:
+      MQTT_URL: tcp://mqtt:1883
+      MQTT_USER: ${MQTT_USER:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      IOT_INTERVALO: ${IOT_INTERVALO:-5}
+    command: ["--anomalias", "${IOT_ANOMALIAS:-0.15}"]
+    networks: [huerto]
+    depends_on:
+      mqtt:
+        condition: service_healthy
+
 networks:
   huerto:
     name: huerto
 
 volumes:
   pgdata:
+  mqttdata:

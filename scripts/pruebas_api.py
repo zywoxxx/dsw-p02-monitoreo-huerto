@@ -36,7 +36,7 @@ import yaml
 from jsonschema import Draft4Validator, RefResolver
 
 RAIZ = Path(__file__).resolve().parent.parent
-TXT = Path(os.environ["EVID_DIR"]) if os.environ.get("EVID_DIR") else RAIZ / "docs" / "p05" / "evidencia" / "txt"
+TXT = Path(os.environ["EVID_DIR"]) if os.environ.get("EVID_DIR") else RAIZ / "docs" / "p06" / "evidencia" / "txt"
 TXT.mkdir(parents=True, exist_ok=True)
 API = os.environ.get("API_URL", "http://localhost:8081").rstrip("/")
 ORIGEN_WEB = os.environ.get("ORIGEN_WEB", "http://localhost:4200")
@@ -48,6 +48,8 @@ CLAVES = {
     "responsable": os.environ.get("CLAVE_RESPONSABLE", "Responsable#2026"),
 }
 SENSOR = 2          # SEN-A-TEMP-01: rango fisico [-10, 60], umbral [15, 32]
+IOT_CLAVE = os.environ.get("IOT_CLAVE", "clave-dispositivo-de-laboratorio")   # clave ficticia de laboratorio (docker/.env.example)
+ESPERAR_MQTT = os.environ.get("ESPERAR_MQTT", "0") == "1"   # el verificador corrio el simulador por MQTT antes de estas pruebas
 ZONA = 1            # Cama A, zona del sensor 2
 ZONA_OTRA = 2       # Invernadero 1
 SENSOR_PRUEBA_INACTIVO = 5
@@ -588,6 +590,153 @@ def main():
     caso(n, "Anotar sin token: 401 y la base no cambia", es_error(r, 401, "NO_AUTENTICADO") + [
         ("anotacion sin cambio", contar("anotacion") == antes_n),
     ])
+
+    # ------------------------------------------------------------------ P06: fuente IoT
+    from datetime import timezone
+    def instante_iot(segundos=0):
+        return (datetime.now(timezone.utc) + __import__("datetime").timedelta(seconds=segundos)).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+    def mensaje_iot(**cambios):
+        base = {"dispositivo": "SEN-A-TEMP-01", "instante": instante_iot(), "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.37"}
+        base.update(cambios)
+        return base
+
+    cabecera_iot = {"X-Clave-Dispositivo": IOT_CLAVE}
+
+    n += 1; titulo(n, "GET /api/telemetria/estado")
+    r = pedir("GET", "/api/telemetria/estado", token=token)
+    caso(n, "Estado de la fuente IoT: 200 con intervalo, plazo sin senal, ingesta HTTP y estado MQTT", [
+        ("estado 200", r.estado == 200),
+        ("cumple el esquema EstadoTelemetria", bool(r.json) and not cumple("EstadoTelemetria", r.json)),
+        ("ingesta HTTP habilitada", bool(r.json) and r.json.get("ingestaHttp") == "HABILITADA"),
+    ] + ([("MQTT conectado", bool(r.json) and r.json.get("mqtt") == "CONECTADO")] if ESPERAR_MQTT else []))
+
+    n += 1; titulo(n, "GET /api/telemetria/dispositivos sin token")
+    r = pedir("GET", "/api/telemetria/dispositivos")
+    caso(n, "Dashboard sin token: 401", es_error(r, 401, "NO_AUTENTICADO"))
+
+    n += 1; titulo(n, "POST /api/telemetria sin clave y con clave incorrecta")
+    r1 = pedir("POST", "/api/telemetria", mensaje_iot())
+    r2 = pedir("POST", "/api/telemetria", mensaje_iot(), cabeceras={"X-Clave-Dispositivo": "otra-clave"})
+    r3 = pedir("POST", "/api/telemetria", mensaje_iot(), token=token)
+    antes_e = contar("evento_iot")
+    caso(n, "Ingesta HTTP sin clave de dispositivo (ni con token de persona): 401", es_error(r1, 401, "NO_AUTENTICADO")
+         + es_error(r2, 401, "NO_AUTENTICADO") + [("el token de persona no vale como clave", r3.estado == 401)])
+
+    n += 1; titulo(n, "POST /api/telemetria valor 24.37 (dentro del umbral)")
+    antes_l, antes_a, antes_e = contar("lectura"), contar("alerta"), contar("evento_iot")
+    primero = mensaje_iot()          # se conserva para repetirlo tal cual en el caso de duplicado
+    r = pedir("POST", "/api/telemetria", primero, cabeceras=cabecera_iot)
+    lectura_iot = (r.json or {}).get("lecturaId")
+    caso(n, "Telemetria valida: 201, Location, evento aceptado, lectura simulada +1, sin alerta", [
+        ("estado 201", r.estado == 201),
+        ("cumple el esquema EventoIot", bool(r.json) and not cumple("EventoIot", r.json)),
+        ("estado aceptado", bool(r.json) and r.json.get("estado") == "aceptado"),
+        ("Location a la lectura", (r.cabeceras.get("Location") or "").endswith(f"/api/lecturas/{lectura_iot}")),
+        ("lectura +1", contar("lectura") == antes_l + 1),
+        ("alerta sin cambio", contar("alerta") == antes_a),
+        ("evento_iot +1", contar("evento_iot") == antes_e + 1),
+        ("la lectura quedo con origen simulado", sql(f"SELECT origen FROM lectura WHERE id = {lectura_iot}") == "simulado"),
+    ])
+
+    n += 1; titulo(n, "POST /api/telemetria valor 38 (sobre el umbral)")
+    antes_a = contar("alerta")
+    r = pedir("POST", "/api/telemetria", mensaje_iot(valor="38", instante=instante_iot(1)), cabeceras=cabecera_iot)
+    caso(n, "Telemetria fuera del umbral: 201, alerta ALTA generada en la misma transaccion", [
+        ("estado 201", r.estado == 201),
+        ("alerta ALTA en el evento", bool(r.json) and r.json.get("alerta") == "ALTA"),
+        ("alerta +1", contar("alerta") == antes_a + 1),
+    ])
+
+    rechazos = [
+        ("valor 150, fuera del rango fisico", mensaje_iot(valor="150", instante=instante_iot(2)), "rango fisico"),
+        ("valor no numerico", mensaje_iot(valor="error", instante=instante_iot(3)), "no es numerico"),
+        ("valor con tres decimales", mensaje_iot(valor="24.375", instante=instante_iot(4)), "decimales"),
+        ("instante dos horas en el futuro", mensaje_iot(instante=instante_iot(7200)), "futuro"),
+        ("instante de hace dos dias", mensaje_iot(instante=instante_iot(-172800)), "24 horas"),
+        ("dispositivo no registrado", mensaje_iot(dispositivo="SEN-X-FALSO-99", instante=instante_iot(5)), "no registrado"),
+        ("unidad que no es la del sensor", mensaje_iot(unidad="F", instante=instante_iot(6)), "unidad"),
+        ("mismo dispositivo e instante que el mensaje aceptado (duplicado)", dict(primero), "duplicado"),
+    ]
+    for nombre, cuerpo, pista in rechazos:
+        n += 1; titulo(n, f"POST /api/telemetria {nombre}")
+        antes_l, antes_e = contar("lectura"), contar("evento_iot")
+        r = pedir("POST", "/api/telemetria", cuerpo, cabeceras=cabecera_iot)
+        caso(n, f"Dato anomalo ({nombre}): 422, evento rechazado con motivo, sin lectura", [
+            ("estado 422", r.estado == 422),
+            ("cumple el esquema EventoIot", bool(r.json) and not cumple("EventoIot", r.json)),
+            ("estado rechazado", bool(r.json) and r.json.get("estado") == "rechazado"),
+            (f"motivo menciona '{pista}'", bool(r.json) and pista in (r.json.get("motivo") or "")),
+            ("lectura sin cambio", contar("lectura") == antes_l),
+            ("evento_iot +1 (el rechazo queda en la bitacora)", contar("evento_iot") == antes_e + 1),
+        ])
+
+    n += 1; titulo(n, "POST /api/telemetria con JSON mal formado")
+    r = pedir("POST", "/api/telemetria", crudo='{"dispositivo": ', cabeceras=cabecera_iot)
+    caso(n, "JSON mal formado en la ingesta: 400", es_error(r, 400, "VALIDACION"))
+
+    n += 1; titulo(n, "GET /api/telemetria/dispositivos")
+    r = pedir("GET", "/api/telemetria/dispositivos", token=token)
+    lista = r.json if isinstance(r.json, list) else []
+    temp = next((d for d in lista if d.get("codigo") == "SEN-A-TEMP-01"), {})
+    caso(n, "Estado por dispositivo: 200, uno por sensor, SEN-A-TEMP-01 en linea con el ultimo valor aceptado (38)", [
+        ("estado 200", r.estado == 200),
+        ("5 dispositivos (uno por sensor de la semilla)", len(lista) == int(sql("SELECT count(*) FROM sensor"))),
+        ("cada elemento cumple el esquema EstadoDispositivo", all(not cumple("EstadoDispositivo", d) for d in lista)),
+        ("SEN-A-TEMP-01 EN_LINEA", temp.get("estado") == "EN_LINEA"),
+        ("ultimo valor 38 con alerta ALTA", temp.get("ultimoValor") == 38 and temp.get("ultimaAlerta") == "ALTA"),
+        ("cuenta rechazados > 0", temp.get("eventosRechazados", 0) > 0),
+    ])
+
+    n += 1; titulo(n, "GET /api/telemetria/eventos?estado=rechazado")
+    r = pedir("GET", "/api/telemetria/eventos?estado=rechazado&tamano=20", token=token)
+    contenido = (r.json or {}).get("contenido", [])
+    caso(n, "Bitacora de rechazos: 200, todos con motivo y sin lectura", [
+        ("estado 200", r.estado == 200),
+        ("cumple el esquema PaginaEventos", bool(r.json) and not cumple("PaginaEventos", r.json)),
+        ("hay rechazos", len(contenido) >= len(rechazos)),
+        ("todos rechazados con motivo", all(e["estado"] == "rechazado" and e.get("motivo") for e in contenido)),
+        ("ninguno con lecturaId", all("lecturaId" not in e for e in contenido)),
+        ("total = count en PostgreSQL", (r.json or {}).get("total") == int(sql("SELECT count(*) FROM evento_iot WHERE estado = 'rechazado'"))),
+    ])
+
+    n += 1; titulo(n, "GET /api/telemetria/eventos?estado=raro")
+    r = pedir("GET", "/api/telemetria/eventos?estado=raro", token=token)
+    caso(n, "Estado de evento desconocido: 400", es_error(r, 400, "VALIDACION"))
+
+    n += 1; titulo(n, f"GET /api/telemetria/serie?sensorId={SENSOR}")
+    r = pedir("GET", f"/api/telemetria/serie?sensorId={SENSOR}&limite=100", token=token)
+    puntos = r.json if isinstance(r.json, list) else []
+    instantes = [pt["instante"] for pt in puntos]
+    caso(n, "Serie temporal del sensor: 200, ordenada por instante, con origen y alerta, incluye la lectura IoT", [
+        ("estado 200", r.estado == 200),
+        ("cada punto cumple el esquema PuntoSerie", all(not cumple("PuntoSerie", pt) for pt in puntos)),
+        ("ordenada de la mas antigua a la mas reciente", instantes == sorted(instantes)),
+        ("incluye la lectura creada por telemetria", any(pt.get("lecturaId") == lectura_iot for pt in puntos)),
+        ("hay puntos simulados y con alerta", any(pt["origen"] == "simulado" for pt in puntos) and any(pt.get("alerta") for pt in puntos)),
+    ])
+
+    n += 1; titulo(n, "GET /api/telemetria/serie con limite 0 y sin sensorId")
+    r1 = pedir("GET", f"/api/telemetria/serie?sensorId={SENSOR}&limite=0", token=token)
+    r2 = pedir("GET", "/api/telemetria/serie", token=token)
+    caso(n, "Parametros invalidos de la serie: 400", es_error(r1, 400, "VALIDACION") + [("sin sensorId 400", r2.estado == 400)])
+
+    if ESPERAR_MQTT:
+        n += 1; titulo(n, "Mensajes que llegaron por MQTT (publicados por scripts/simulador_iot.py antes de estas pruebas)")
+        r = pedir("GET", "/api/telemetria/eventos?tamano=100", token=token)
+        eventos = (r.json or {}).get("contenido", [])
+        mqtt_ok = [e for e in eventos if e["transporte"] == "mqtt" and e["estado"] == "aceptado"]
+        mqtt_no = [e for e in eventos if e["transporte"] == "mqtt" and e["estado"] == "rechazado"]
+        desconexiones = [e for e in eventos if e["estado"] == "desconexion" and e["transporte"] == "mqtt"]
+        log(f"  por MQTT: {len(mqtt_ok)} aceptados, {len(mqtt_no)} rechazados, {len(desconexiones)} desconexiones (ultima voluntad)")
+        caso(n, "Canal MQTT: la API recibio, acepto y rechazo mensajes del simulador y registro su desconexion", [
+            ("hay mensajes MQTT aceptados", len(mqtt_ok) > 0),
+            ("hay mensajes MQTT rechazados con motivo", len(mqtt_no) > 0 and all(e.get("motivo") for e in mqtt_no)),
+            ("hay al menos una desconexion por ultima voluntad", len(desconexiones) > 0),
+            ("los aceptados tienen lectura", all(e.get("lecturaId") for e in mqtt_ok)),
+        ])
+    else:
+        log("  (canal MQTT no comprobado en esta corrida: ESPERAR_MQTT distinto de 1; queda PENDIENTE)")
 
     n += 1; titulo(n, "GET /v3/api-docs (OpenAPI generado por springdoc) frente al contrato escrito")
     r = pedir("GET", "/v3/api-docs")

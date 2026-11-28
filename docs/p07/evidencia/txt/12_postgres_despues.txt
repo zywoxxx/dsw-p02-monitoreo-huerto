@@ -1,0 +1,97 @@
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+   base    |  usuario   
+-----------+------------
+ huerto_db | huerto_app
+(1 row)
+
+ table_name 
+------------
+ alerta
+ anotacion
+ evento_iot
+ lectura
+ sensor
+ umbral
+ variable
+ zona
+(8 rows)
+
+  entidad  | registros 
+-----------+-----------
+ zona      |         2
+ variable  |         4
+ sensor    |         5
+ umbral    |         5
+ lectura   |        34
+ alerta    |         7
+ anotacion |         5
+(7 rows)
+
+ id  |    codigo     |       variable       |  zona  | valor | unidad |  origen  |             observacion             |         registrado_en         | alerta 
+-----+---------------+----------------------+--------+-------+--------+----------+-------------------------------------+-------------------------------+--------
+ 496 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 38.00 | C      | manual   | [prueba] P05 Angular alerta         | 2026-11-28 03:45:22.571954+00 | ALTA
+ 495 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 25.50 | C      | manual   | [prueba] P05 Angular lectura valida | 2026-11-28 03:45:22.172384+00 | 
+ 494 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 38.00 | C      | simulado | [iot] http SEN-A-TEMP-01            | 2026-11-28 03:45:04+00        | ALTA
+ 493 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 24.37 | C      | simulado | [iot] http SEN-A-TEMP-01            | 2026-11-28 03:45:03+00        | 
+ 492 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 32.00 | C      | manual   | [prueba] P05 limite superior        | 2026-11-28 03:44:51.727299+00 | 
+ 491 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 15.00 | C      | manual   | [prueba] P05 limite inferior        | 2026-11-28 03:44:51.698905+00 | 
+ 490 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 10.00 | C      | manual   | [prueba] P05 alerta baja            | 2026-11-28 03:44:51.43608+00  | BAJA
+ 489 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 38.00 | C      | manual   | [prueba] P05 alerta alta            | 2026-11-28 03:44:50.930241+00 | ALTA
+ 488 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 25.50 | C      | manual   | [prueba] P05 lectura valida         | 2026-11-28 03:44:50.481569+00 | 
+ 487 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 23.53 | C      | simulado | [iot] mqtt SEN-A-TEMP-01            | 2026-11-28 03:44:34+00        | 
+(10 rows)
+
+ id |     codigo     | nivel |                                  mensaje                                  | atendida | atendida_en | atendida_por |           creada_en           
+----+----------------+-------+---------------------------------------------------------------------------+----------+-------------+--------------+-------------------------------
+ 99 | SEN-A-TEMP-01  | ALTA  | Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.       | f        |             |              | 2026-11-28 03:45:22.571954+00
+ 98 | SEN-A-TEMP-01  | ALTA  | Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.       | f        |             |              | 2026-11-28 03:45:03.941947+00
+ 97 | SEN-A-TEMP-01  | BAJA  | Temperatura ambiente en Cama A: 10 C por debajo del minimo 15.00 C.       | f        |             |              | 2026-11-28 03:44:51.43608+00
+ 96 | SEN-A-TEMP-01  | ALTA  | Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.       | f        |             |              | 2026-11-28 03:44:50.930241+00
+ 95 | SEN-A-TEMP-01  | ALTA  | Temperatura ambiente en Cama A: 34.40 C por encima del maximo 32.00 C.    | f        |             |              | 2026-11-28 03:44:26.873457+00
+ 94 | SEN-I1-HAIR-01 | BAJA  | Humedad relativa en Invernadero 1: 45.20 % por debajo del minimo 50.00 %. | f        |             |              | 2026-11-28 03:44:22.880386+00
+ 93 | SEN-I1-LUZ-01  | BAJA  | Luminosidad en Invernadero 1: 0.00 lux por debajo del minimo 2000.00 lux. | f        |             |              | 2026-11-28 03:44:18.87578+00
+(7 rows)
+
+ id |  zona  |  autor_rol   |                                texto                                 | lectura_id |           creada_en           
+----+--------+--------------+----------------------------------------------------------------------+------------+-------------------------------
+ 67 | Cama A | COORDINACION | [prueba] P05 anotacion de coordinacion desde Angular                 |            | 2026-11-28 03:45:26.389171+00
+ 66 | Cama A | RESPONSABLE  | [prueba] P05 anotacion desde Angular                                 |            | 2026-11-28 03:45:25.537921+00
+ 65 | Cama A | OBSERVADOR   | [prueba] P05 anotacion sobre una lectura                             |        488 | 2026-11-28 03:44:59.826271+00
+ 64 | Cama A | COORDINACION | [prueba] P05 anotacion de coordinacion                               |            | 2026-11-28 03:44:59.580595+00
+  1 | Cama A | RESPONSABLE  | Sensores instalados y calibrados con datos ficticios de laboratorio. |            | 2026-09-12 00:24:51.395115+00
+(5 rows)
+
+ id  |  dispositivo   | transporte |  estado   |                         motivo                          | valor_recibido |  instante_dispositivo  |          recibido_en          | lectura_id 
+-----+----------------+------------+-----------+---------------------------------------------------------+----------------+------------------------+-------------------------------+------------
+ 468 | SEN-A-TEMP-01  | http       | rechazado | duplicado: ya se acepto un mensaje con ese instante     | 24.37          | 2026-11-28 03:45:03+00 | 2026-11-28 03:45:08.162786+00 |           
+ 467 | SEN-A-TEMP-01  | http       | rechazado | la unidad 'F' no es la del sensor (C)                   | 24.37          | 2026-11-28 03:45:10+00 | 2026-11-28 03:45:07.622918+00 |           
+ 466 | SEN-X-FALSO-99 | http       | rechazado | dispositivo no registrado                               | 24.37          | 2026-11-28 03:45:09+00 | 2026-11-28 03:45:07.053738+00 |           
+ 465 | SEN-A-TEMP-01  | http       | rechazado | instante de hace mas de 24 horas (2026-11-26T03:45:04Z) | 24.37          | 2026-11-26 03:45:04+00 | 2026-11-28 03:45:06.510257+00 |           
+ 464 | SEN-A-TEMP-01  | http       | rechazado | instante en el futuro (2026-11-28T05:45:04Z)            | 24.37          | 2026-11-28 05:45:04+00 | 2026-11-28 03:45:05.987636+00 |           
+ 463 | SEN-A-TEMP-01  | http       | rechazado | el valor tiene mas de 2 decimales (24.375)              | 24.375         | 2026-11-28 03:45:08+00 | 2026-11-28 03:45:05.43127+00  |           
+ 462 | SEN-A-TEMP-01  | http       | rechazado | el valor no es numerico (error)                         | error          | 2026-11-28 03:45:07+00 | 2026-11-28 03:45:04.894601+00 |           
+ 461 | SEN-A-TEMP-01  | http       | rechazado | fuera del rango fisico [-10.00, 60.00] C                | 150            | 2026-11-28 03:45:06+00 | 2026-11-28 03:45:04.369101+00 |           
+ 460 | SEN-A-TEMP-01  | http       | aceptado  | alerta ALTA                                             | 38             | 2026-11-28 03:45:04+00 | 2026-11-28 03:45:03.941947+00 |        494
+ 459 | SEN-A-TEMP-01  | http       | aceptado  |                                                         | 24.37          | 2026-11-28 03:45:03+00 | 2026-11-28 03:45:03.27903+00  |        493
+(10 rows)
+
+  dispositivo   |   estado    | eventos |            ultimo             
+----------------+-------------+---------+-------------------------------
+ SEN-A-HSUE-01  | aceptado    |       5 | 2026-11-28 03:44:26.884205+00
+ SEN-A-HSUE-01  | rechazado   |       1 | 2026-11-28 03:44:24.877476+00
+ SEN-A-TEMP-01  | aceptado    |       8 | 2026-11-28 03:45:03.941947+00
+ SEN-A-TEMP-01  | desconexion |       1 | 2026-11-28 03:44:36.196035+00
+ SEN-A-TEMP-01  | rechazado   |       8 | 2026-11-28 03:45:08.162786+00
+ SEN-I1-HAIR-01 | aceptado    |       4 | 2026-11-28 03:44:24.884743+00
+ SEN-I1-HAIR-01 | rechazado   |       2 | 2026-11-28 03:44:26.892117+00
+ SEN-I1-LUZ-01  | aceptado    |       5 | 2026-11-28 03:44:26.895165+00
+ SEN-I1-LUZ-01  | rechazado   |       1 | 2026-11-28 03:44:22.886333+00
+ SEN-I1-TEMP-01 | aceptado    |       3 | 2026-11-28 03:44:22.874736+00
+ SEN-I1-TEMP-01 | rechazado   |       3 | 2026-11-28 03:44:26.889172+00
+ SEN-X-FALSO-99 | rechazado   |       2 | 2026-11-28 03:45:07.053738+00
+(12 rows)
+

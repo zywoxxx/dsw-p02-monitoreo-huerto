@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  verify-m04.sh  -  Verificacion reproducible de P04 (arquitectura Web 3.0) y, con MODULO=M05, de P05
+#  verify-m04.sh  -  Verificacion reproducible de P04 (MODULO=M04), P05 (M05), P06 (P06, fuente IoT) y P07 (P07, seguridad)
 #
 #  Lo invoca  ./scripts/verify-module.sh M04  (y scripts/verify-m05.sh con MODULO=M05)
 #  Pasos: versiones -> build y pruebas de api-spring -> contenido del jar -> build de
@@ -11,8 +11,9 @@
 #  NO_VERIFICADO o PENDIENTE. Termina con codigo 1 si hubo algun NO_VERIFICADO.
 #
 #  Variables opcionales:
-#    MODULO       etiqueta del incremento: M04 (por omision) o M05 (agrega la migracion de P05 y
-#                 exige en el jar los controladores de zonas, alertas y anotaciones)
+#    MODULO       etiqueta del incremento: M04 (por omision), M05 (migracion de P05 y controladores de zonas,
+#                 alertas y anotaciones), P06 (ademas migracion sql/05, broker MQTT, simulador y dashboard) o
+#                 P07 (lo de P06 mas la revision de seguridad de scripts/revisar_seguridad.sh)
 #    EVID, IMG    carpetas de la evidencia en texto e imagenes (docs/p04/evidencia/{txt,img})
 #    DB_URL, DB_USER, DB_PASSWORD  conexion de la API (por omision, la base local de docker/)
 #    API_PORT     puerto de la API (8081)
@@ -71,6 +72,18 @@ apagar_web() {
 trap 'apagar_web; apagar_api' EXIT
 
 cd "$ROOT"
+# docker/.env: valores de laboratorio. Si falta se copia del ejemplo; si existe pero le faltan variables nuevas
+# (p. ej. JWT_SECRET e IOT_CLAVE, obligatorias desde P07) se completan desde el ejemplo sin tocar las demas.
+[ -f docker/.env ] || cp docker/.env.example docker/.env
+while IFS= read -r linea; do
+  case "$linea" in ''|'#'*) continue ;; esac
+  clave="${linea%%=*}"
+  if ! grep -q -E "^${clave}=.+" docker/.env; then
+    grep -v -E "^${clave}=$" docker/.env > docker/.env.tmp && mv docker/.env.tmp docker/.env
+    echo "$linea" >> docker/.env
+    echo "   docker/.env: se agrego ${clave} con el valor de laboratorio del ejemplo"
+  fi
+done < docker/.env.example
 
 paso "Versiones del entorno"
 {
@@ -95,7 +108,8 @@ cat api-spring/target/surefire-reports/*.txt > "$EVID/02_pruebas_api_unitarias.t
 paso "Backend: contenido del jar"
 unzip -l api-spring/target/api-spring.jar > "$EVID/03_jar_contenido.txt" 2>&1
 CONTROLADORES="lecturas/LecturaController"
-[ "$MODULO" = "M05" ] && CONTROLADORES="$CONTROLADORES zonas/ZonaController alertas/AlertaController anotaciones/AnotacionController"
+[ "$MODULO" != "M04" ] && CONTROLADORES="$CONTROLADORES zonas/ZonaController alertas/AlertaController anotaciones/AnotacionController"
+case "$MODULO" in P06|P07) CONTROLADORES="$CONTROLADORES telemetria/TelemetriaController telemetria/MqttSuscriptor" ;; esac
 FALTAN=""
 for clase in $CONTROLADORES; do
   grep -q "BOOT-INF/classes/mx/uv/dsw/huerto/api/$clase.class" "$EVID/03_jar_contenido.txt" || FALTAN="$FALTAN $clase"
@@ -176,7 +190,7 @@ else
   tail -5 "$EVID/08_postgres_antes.txt"; falla "No fue posible consultar PostgreSQL (revisa PSQL_CMD / docker compose)"
 fi
 
-if [ "$MODULO" = "M05" ]; then
+if [ "$MODULO" != "M04" ]; then
   paso "PostgreSQL: migracion de P05 (sql/04_p05_atencion_alerta.sql, idempotente)"
   if $PSQL_CMD -v ON_ERROR_STOP=1 < sql/04_p05_atencion_alerta.sql > "$EVID/08b_migracion_p05.txt" 2>&1; then
     COLUMNAS=$($PSQL_CMD -At -c "SELECT string_agg(column_name, ',' ORDER BY column_name) FROM information_schema.columns WHERE table_name = 'alerta' AND column_name IN ('atendida_en', 'atendida_por')" < /dev/null 2>/dev/null | tr -d '[:space:]')
@@ -189,14 +203,56 @@ if [ "$MODULO" = "M05" ]; then
   fi
 fi
 
+IOT_ACTIVO=0
+case "$MODULO" in P06|P07)
+  paso "PostgreSQL: migracion de P06 (sql/05_p06_evento_iot.sql, idempotente)"
+  if $PSQL_CMD -v ON_ERROR_STOP=1 < sql/05_p06_evento_iot.sql > "$EVID/08c_migracion_p06.txt" 2>&1 \
+     && $PSQL_CMD -v ON_ERROR_STOP=1 < sql/05_p06_evento_iot.sql >> "$EVID/08c_migracion_p06.txt" 2>&1; then
+    TABLA=$($PSQL_CMD -At -c "SELECT count(*) FROM information_schema.tables WHERE table_name = 'evento_iot'" < /dev/null 2>/dev/null | tr -d '[:space:]')
+    echo "tabla evento_iot presente: $TABLA (la migracion se aplico dos veces seguidas sin error)" | tee -a "$EVID/08c_migracion_p06.txt"
+    [ "$TABLA" = "1" ] && ok "La migracion de P06 es idempotente y evento_iot existe" || falla "evento_iot no existe tras la migracion"
+  else
+    tail -5 "$EVID/08c_migracion_p06.txt"; falla "sql/05_p06_evento_iot.sql fallo (ver 08c_migracion_p06.txt)"
+  fi
+
+  paso "Broker MQTT local (Mosquitto en Docker, perfil iot)"
+  # Credenciales de laboratorio de docker/.env; si no existe se usan las del ejemplo
+  [ -f docker/.env ] || cp docker/.env.example docker/.env
+  export MQTT_USER=$(grep -E '^MQTT_USER=' docker/.env | cut -d= -f2-)
+  export MQTT_PASSWORD=$(grep -E '^MQTT_PASSWORD=' docker/.env | cut -d= -f2-)
+  export IOT_CLAVE=$(grep -E '^IOT_CLAVE=' docker/.env | cut -d= -f2-)
+  export MQTT_URL="${MQTT_URL:-tcp://localhost:1883}"
+  export IOT_INTERVALO="${IOT_INTERVALO:-5}"
+  if docker compose -f docker/docker-compose.yml --profile iot up -d mqtt > "$EVID/08d_broker_mqtt.txt" 2>&1; then
+    for i in $(seq 1 30); do [ "$(docker inspect -f '{{.State.Health.Status}}' dsw-p02-huerto-mqtt 2>/dev/null)" = "healthy" ] && break; sleep 2; done
+    docker inspect -f 'contenedor dsw-p02-huerto-mqtt: {{.State.Status}} ({{.State.Health.Status}}), imagen {{.Config.Image}}' dsw-p02-huerto-mqtt | tee -a "$EVID/08d_broker_mqtt.txt"
+    if [ "$(docker inspect -f '{{.State.Health.Status}}' dsw-p02-huerto-mqtt 2>/dev/null)" = "healthy" ]; then
+      ok "Mosquitto en marcha con autenticacion (sin acceso anonimo)"; IOT_ACTIVO=1
+      # Negativa: sin credenciales el broker rechaza la conexion
+      if docker exec dsw-p02-huerto-mqtt mosquitto_pub -h localhost -t huerto/telemetria/x -m '{}' >> "$EVID/08d_broker_mqtt.txt" 2>&1; then
+        falla "El broker acepto una publicacion anonima"
+      else
+        echo "publicacion anonima rechazada por el broker (esperado)" | tee -a "$EVID/08d_broker_mqtt.txt"
+        ok "El broker rechaza publicaciones sin credenciales"
+      fi
+    else
+      falla "Mosquitto no quedo sano (ver 08d_broker_mqtt.txt)"
+    fi
+  else
+    tail -5 "$EVID/08d_broker_mqtt.txt"; falla "No fue posible levantar el broker (docker compose --profile iot up -d mqtt)"
+  fi
+  ;;
+esac
+
 paso "Arranque de la API en el puerto $API_PORT"
 if [ "$(salud)" != "000" ]; then
   falla "El puerto $API_PORT ya esta ocupado; detenga ese proceso y repita"
 else
-  PORT="$API_PORT" java -jar api-spring/target/api-spring.jar > "$EVID/09_api_arranque.txt" 2>&1 &
+  [ "$IOT_ACTIVO" = "1" ] || unset MQTT_URL
+  PORT="$API_PORT" IOT_CLAVE="${IOT_CLAVE:-clave-dispositivo-de-laboratorio}" java -jar api-spring/target/api-spring.jar > "$EVID/09_api_arranque.txt" 2>&1 &
   API_PID=$!
   for i in $(seq 1 40); do [ "$(salud)" = "200" ] && break; sleep 1; done
-  grep -E "Tomcat started|JWT_SECRET" "$EVID/09_api_arranque.txt" | sed 's/^.*--- //'
+  grep -E "Tomcat started|JWT_SECRET|MQTT" "$EVID/09_api_arranque.txt" | sed 's/^.*--- //'
   [ "$(salud)" = "200" ] && ok "La API arranca y /api/health responde 200" || falla "La API no respondio (ver 09_api_arranque.txt)"
 fi
 
@@ -204,8 +260,41 @@ paso "Ruta de salud"
 curl -s -i "$API_URL/api/health" > "$EVID/10_health.txt" 2>&1
 grep -q '"db":"UP"' "$EVID/10_health.txt" && ok "/api/health reporta db=UP" || falla "/api/health no reporta db=UP"
 
+if [ "$IOT_ACTIVO" = "1" ]; then
+  paso "Fuente IoT: simulador por MQTT (12 s con anomalias) y corte brusco (ultima voluntad)"
+  # Testigo: lo que realmente pasa por el broker, capturado con mosquitto_sub mientras publica el simulador
+  docker exec dsw-p02-huerto-mqtt sh -c "mosquitto_sub -h localhost -u '$MQTT_USER' -P '$MQTT_PASSWORD' -v -t 'huerto/#' -W 25" > "$EVID/10b_mensajes_mqtt.txt" 2>&1 &
+  TESTIGO=$!
+  sleep 1
+  MQTT_URL="$MQTT_URL" MQTT_USER="$MQTT_USER" MQTT_PASSWORD="$MQTT_PASSWORD" PYTHONIOENCODING=utf-8 \
+    python scripts/simulador_iot.py --intervalo 2 --duracion 11 --anomalias 0.3 --semilla 11 > "$EVID/10c_simulador.txt" 2>&1 \
+    && ok "El simulador publico por MQTT durante 11 s (ver 10c_simulador.txt)" || falla "El simulador fallo (ver 10c_simulador.txt)"
+  MQTT_URL="$MQTT_URL" MQTT_USER="$MQTT_USER" MQTT_PASSWORD="$MQTT_PASSWORD" PYTHONIOENCODING=utf-8 \
+    python scripts/simulador_iot.py --intervalo 2 --desconectar-tras 3 --anomalias 0 --dispositivos SEN-A-TEMP-01 --semilla 3 >> "$EVID/10c_simulador.txt" 2>&1
+  echo "(segunda corrida: corte brusco a los 3 s para que el broker publique la ultima voluntad)" >> "$EVID/10c_simulador.txt"
+  wait $TESTIGO 2>/dev/null
+  MENSAJES=$(grep -c '^huerto/telemetria/' "$EVID/10b_mensajes_mqtt.txt" 2>/dev/null || echo 0)
+  ESTADOS=$(grep -c '^huerto/estado/' "$EVID/10b_mensajes_mqtt.txt" 2>/dev/null || echo 0)
+  echo "   mensajes de telemetria vistos en el broker: $MENSAJES; avisos de ultima voluntad: $ESTADOS"
+  [ "$MENSAJES" -gt 0 ] && ok "Se capturaron $MENSAJES mensajes MQTT reales en huerto/telemetria/+ (10b_mensajes_mqtt.txt)" || falla "No se capturaron mensajes en el broker"
+  [ "$ESTADOS" -gt 0 ] && ok "El broker publico la ultima voluntad del dispositivo al cortarse ($ESTADOS avisos)" || falla "No se vio la ultima voluntad en huerto/estado/+"
+  sleep 2
+  export ESPERAR_MQTT=1
+fi
+
+if [ "$MODULO" = "P07" ]; then
+  paso "Lista de comprobacion de seguridad (scripts/revisar_seguridad.sh) contra el repositorio y la API en marcha"
+  if API_URL="$API_URL" EVID_DIR="$EVID" bash scripts/revisar_seguridad.sh > "$EVID/15_revision_salida.txt" 2>&1; then
+    ok "revisar_seguridad.sh: todos los controles VERIFICADO (los declarados PENDIENTE se listan en 15_revision_seguridad.txt)"
+  else
+    falla "revisar_seguridad.sh encontro controles NO_VERIFICADO (ver 15_revision_seguridad.txt)"
+  fi
+  grep -E "NO_VERIFICADO|PENDIENTE|Fallos" "$EVID/15_revision_seguridad.txt"
+  rm -f "$EVID/15_revision_salida.txt"
+fi
+
 paso "Pruebas del contrato contra la API en marcha (scripts/pruebas_api.py)"
-if API_URL="$API_URL" PSQL_CMD="$PSQL_CMD" EVID_DIR="$EVID" PYTHONIOENCODING=utf-8 PYTHONWARNINGS=ignore python scripts/pruebas_api.py > "$EVID/11_pruebas_api_salida.txt" 2>&1; then
+if API_URL="$API_URL" PSQL_CMD="$PSQL_CMD" EVID_DIR="$EVID" IOT_CLAVE="${IOT_CLAVE:-clave-dispositivo-de-laboratorio}" PYTHONIOENCODING=utf-8 PYTHONWARNINGS=ignore python scripts/pruebas_api.py > "$EVID/11_pruebas_api_salida.txt" 2>&1; then
   ok "pruebas_api.py termino sin casos NO_VERIFICADO"
 else
   falla "pruebas_api.py reporto fallos (ver pruebas_api_resultados.txt)"

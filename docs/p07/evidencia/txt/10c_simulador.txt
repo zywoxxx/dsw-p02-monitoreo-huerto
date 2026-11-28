@@ -1,0 +1,39 @@
+[simulador] MQTT conectado a localhost:1883 como sim-huerto
+[simulador] 5 dispositivos, cada 2.0 s, anomalias 30%, duracion 11.0 s
+[2026-11-28T03:44:16Z] SEN-A-TEMP-01        23.94 C    -> publicado
+[2026-11-28T03:44:16Z] SEN-A-HSUE-01        59.27 %    -> publicado
+[2026-11-28T03:44:16Z] SEN-I1-TEMP-01       23.01 C    -> publicado
+[2026-11-28T03:44:16Z] SEN-I1-HAIR-01       65.24 %    -> publicado
+[2026-11-28T03:44:16Z] SEN-I1-LUZ-01     18233.79 lux  -> publicado
+[2026-11-28T03:44:18Z] SEN-A-TEMP-01        23.46 C    -> publicado
+[2026-11-28T03:44:18Z] SEN-A-HSUE-01        58.04 %    -> publicado
+[2026-11-28T05:44:18Z] SEN-I1-TEMP-01       23.20 C    -> publicado  <- simulado: instante_futuro
+[2026-11-28T03:44:18Z] SEN-I1-HAIR-01       66.36 %    -> publicado
+[2026-11-28T03:44:18Z] SEN-I1-LUZ-01         0.00 lux  -> publicado  <- simulado: fuera_umbral
+[2026-11-28T03:44:20Z] SEN-A-TEMP-01       130.00 C    -> publicado  <- simulado: fuera_rango_fisico
+[2026-11-28T03:44:20Z] SEN-A-HSUE-01        58.34 %    -> publicado
+[2026-11-28T03:44:20Z] SEN-I1-TEMP-01       23.03 C    -> publicado
+[2026-11-28T03:44:20Z] SEN-I1-HAIR-01      65.627 %    -> publicado  <- simulado: tres_decimales
+[2026-11-28T03:44:20Z] SEN-I1-LUZ-01     18441.39 lux  -> publicado
+[2026-11-28T03:44:22Z] SEN-X-FALSO-99       22.88 C    -> publicado  <- simulado: dispositivo_desconocido
+[2026-11-28T03:44:22Z] SEN-A-HSUE-01        59.83 %    -> publicado
+[2026-11-28T03:44:22Z] SEN-I1-TEMP-01       23.24 C    -> publicado
+[2026-11-28T03:44:22Z] SEN-I1-HAIR-01       45.20 %    -> publicado  <- simulado: fuera_umbral
+[2026-11-28T03:44:22Z] SEN-I1-LUZ-01    17735.662 lux  -> publicado  <- simulado: tres_decimales
+[2026-11-28T03:44:24Z] SEN-A-TEMP-01        22.74 C    -> publicado
+[2026-11-28T03:44:24Z] SEN-A-HSUE-01       210.00 %    -> publicado  <- simulado: fuera_rango_fisico
+[2026-11-28T05:44:24Z] SEN-I1-TEMP-01       23.66 C    -> publicado  <- simulado: instante_futuro
+[2026-11-28T03:44:24Z] SEN-I1-HAIR-01       66.13 %    -> publicado
+[2026-11-28T03:44:24Z] SEN-I1-LUZ-01     16967.13 lux  -> publicado
+[2026-11-28T03:44:26Z] SEN-A-TEMP-01        34.40 C    -> publicado  <- simulado: fuera_umbral
+[2026-11-28T03:44:26Z] SEN-A-HSUE-01        59.42 %    -> publicado
+[2026-11-28T03:44:26Z] SEN-I1-TEMP-01       error C    -> publicado  <- simulado: no_numerico
+[2026-11-28T05:44:26Z] SEN-I1-HAIR-01       65.17 %    -> publicado  <- simulado: instante_futuro
+[2026-11-28T03:44:26Z] SEN-I1-LUZ-01     16386.95 lux  -> publicado
+[simulador] fin: 6 rondas, 30 mensajes
+[simulador] MQTT conectado a localhost:1883 como sim-huerto
+[simulador] 1 dispositivos, cada 2.0 s, anomalias 0%, hasta Ctrl+C, corte brusco a los 3.0 s
+[2026-11-28T03:44:32Z] SEN-A-TEMP-01        23.69 C    -> publicado
+[2026-11-28T03:44:34Z] SEN-A-TEMP-01        23.53 C    -> publicado
+[simulador] corte brusco a los 4 s: el proceso termina sin DISCONNECT, asi que el broker publica la ultima voluntad de cada dispositivo
+(segunda corrida: corte brusco a los 3 s para que el broker publique la ultima voluntad)
