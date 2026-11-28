@@ -17,7 +17,7 @@ IMG = ROOT / "docs" / "p07" / "evidencia" / "img"
 INTEGRANTES = (
     "Alejandro Pacheco Luna (zs23020602)",
     "Juan Pablo Kuri Ricardez (zs23004690)",
-    "Ariadna Trejo Alvarez",
+    "Ariadna Trejo Alvarez (zs23004746)",
     "Pedro Garcia Padilla (zs23004733)",
 )
 
@@ -257,48 +257,161 @@ def individual():
     d.guardar(ENTREGA / "P07_PACHECO_ALEJANDRO.docx")
 
 
-def individual_ariadna():
-    """Borrador para Ariadna: datos del acta y del repositorio; lo que hizo lo escribe ella (marcado con [completar])."""
-    d = Doc("DSW-19559 · P07 · Evidencia individual · Ariadna Trejo Alvarez")
-    d.portada("P07. Evidencia individual de contribución", "Sexto incremento del proyecto PR09", ("Ariadna Trejo Alvarez",))
-
+def _portada_individual(d, nombre, matricula, cuenta, rol):
+    d.portada("P07. Evidencia individual de contribución", "Sexto incremento del proyecto PR09", (nombre,))
     d.h("1. Datos")
     d.tabla(["", ""], [
-        ("Estudiante", "Ariadna Trejo Alvarez"), ("Matrícula", "[completar]"), ("Cuenta de GitHub", "ariadna-19"), ("Equipo", "DSW-E01"),
+        ("Estudiante", nombre), ("Matrícula", matricula), ("Cuenta de GitHub", cuenta), ("Equipo", "DSW-E01"),
         ("Proyecto", "PR09 - Monitoreo de huerto o ambiente"),
         ("Actividad", "P07 - Seguridad básica, pruebas y despliegue (rúbrica R07, evidencia individual)"),
-        ("Responsabilidad en el acta", "Evidencia y documentación"),
+        ("Responsabilidad en el acta", rol),
         ("Repositorio", "github.com/zywoxxx/dsw-p02-monitoreo-huerto"),
     ], anchos=[5, 11.5])
 
+
+def _nota_commits(d):
+    d.p("Los commits de P06 y P07 están a nombre de la cuenta que integró en el repositorio (zywoxxx, Alejandro Pacheco "
+        "Luna); mi trabajo se ve en los archivos que indico y en lo que el equipo registró en la bitácora. Este registro es "
+        "solo mío; los demás integrantes escriben el suyo.")
+
+
+def individual_ariadna():
+    d = Doc("DSW-19559 · P07 · Evidencia individual · Ariadna Trejo Alvarez")
+    _portada_individual(d, "Ariadna Trejo Alvarez", "zs23004746", "ariadna-19", "Evidencia y documentación")
+
     d.h("2. Qué hice en P07")
-    d.p("Mi parte en el acta de constitución es evidencia y documentación, junto con Alejandro Pacheco Luna. En P07 el "
-        "equipo revisó la seguridad del sistema con la lista OWASP Top 10, corrigió siete hallazgos, formalizó las pruebas y "
-        "escribió la guía de despliegue (docs/p07/). Lo que hice yo en concreto:")
+    d.p("Mi parte en el acta es evidencia y documentación, junto con Alejandro. En P07 me tocó la parte del reporte: que "
+        "lo que dice la lista OWASP coincida con lo que hay en el código, que cada hallazgo tenga su comprobación, que la "
+        "evidencia se pueda regenerar y que no se nos fuera ningún dato privado en los archivos que subimos.")
     d.tabla(["Aportación", "Dónde se ve"], [
-        ("[completar: por ejemplo, revisión de la lista OWASP contra el código, o lectura y corrección de la guía de despliegue]", "[completar: archivo, sección o commit]"),
-        ("[completar]", "[completar]"),
-        ("[completar]", "[completar]"),
+        ("Revisión de la lista OWASP (A01 a A10): comprobar que cada control citado existe en el archivo que dice y marcar lo que no estaba corregido como DECLARADO o PENDIENTE en lugar de darlo por hecho", "docs/p07/lista-owasp.md (columnas 'Dónde está' y 'Estado')"),
+        ("Tabla de defectos y correcciones del reporte de pruebas: qué prueba destapó cada fallo y cómo se comprobó el arreglo", "docs/p07/pruebas.md, sección 3; docs/bitacora.md"),
+        ("Índice de evidencia frente a los cinco criterios de R07", "docs/p07/evidencia/INDICE.md"),
+        ("Revisión de la evidencia antes de subirla: sin rutas de la computadora, sin usuario del sistema, tokens recortados, contraseñas nunca impresas", "scripts/anonimizar_evidencia.py; docs/p07/evidencia/txt/"),
+        ("Lectura de la guía de despliegue siguiendo los pasos tal cual, para que no dependa de algo que solo está en la máquina de quien la escribió", "docs/p07/despliegue.md"),
     ], anchos=[9.5, 7])
 
-    d.h("3. Una decisión técnica que defiendo")
-    d.p("[completar: una decisión de P07 que puedas explicar con tus palabras. Las del equipo están en la sección 4 de "
-        "P07_EQUIPO_01 (H1 a H7) y en docs/p07/lista-owasp.md; por ejemplo, por qué el límite de intentos de acceso vive en "
-        "el controlador y no en nginx, o por qué se rechazan los datos anómalos en lugar de corregirlos.]")
+    d.h("3. Una decisión que defiendo: evidencia regenerable y anonimizada, no capturas sueltas")
+    d.p("Podíamos entregar capturas de pantalla tomadas a mano, que es lo más rápido. Preferimos que toda la evidencia la "
+        "produzca el verificador (verify-module.sh P07) y que un script la anonimice antes de versionarla.")
+    d.vinetas([
+        "Una captura a mano no se puede repetir: si algo cambia en el código, la evidencia queda vieja sin que nadie lo note. Con el verificador, la carpeta de evidencia se regenera completa en una corrida y lleva el commit al que corresponde.",
+        "La seguridad también aplica a lo que entregamos: los archivos de evidencia traían la ruta del repositorio en la computadora y el nombre del usuario de Windows. El anonimizador los sustituye por <REPO> y <USUARIO>, recorta los tokens y nunca imprime contraseñas.",
+        "El costo es que hay que mantener los scripts, y que la primera corrida tarda más que tomar diez capturas. A cambio, cuando el verificador falló (dos veces en P07) la evidencia mostró exactamente qué paso falló.",
+    ])
+    d.codigo(d.leer("13_resumen.txt", max_lineas=4), tam=8)
 
-    d.h("4. Un defecto que encontré o revisé")
-    d.p("[completar: un fallo de la tabla de defectos de docs/p07/pruebas.md que hayas reproducido o revisado, con el "
-        "comando y lo que salió.]")
+    d.h("4. Un defecto que revisé: dos falsos positivos del propio script de seguridad")
+    d.p("Al pasar la lista por primera vez, revisar_seguridad.sh marcó dos fallos que no eran: un comodín de CORS que estaba "
+        "en un comentario, no en código, y el formato del archivo de usuarios, que el script no reconocía "
+        "(rol:iteraciones:sal:hash). Lo importante fue no 'arreglar' el código para callar al script, sino corregir el "
+        "script para que leyera solo líneas de código y reconociera el formato real. Quedó en la tabla de defectos "
+        "(bitácora 48) y la corrida final reporta 0 fallos con 45 controles verificados y uno pendiente declarado.")
+    d.codigo(revision(lambda l: "CORS" in l or "usuarios.properties" in l or l.startswith("Fallos")), tam=8)
 
     d.h("5. Lo que no hice o queda pendiente")
     d.vinetas([
-        "[completar]",
-        "Este registro es solo mío; los demás integrantes escriben el suyo.",
+        "No escribí código de la API ni del cliente; eso fue de desarrollo web y de la integración.",
+        "No corrí OWASP Dependency-Check: necesita descargar la base NVD y lo dejamos declarado.",
+        "La reproducción completa en una máquina limpia sigue pendiente.",
     ])
+    _nota_commits(d)
     d.guardar(ENTREGA / "P07_TREJO_ARIADNA.docx")
+
+
+def individual_juan_pablo():
+    d = Doc("DSW-19559 · P07 · Evidencia individual · Juan Pablo Kuri Ricardez")
+    _portada_individual(d, "Juan Pablo Kuri Ricardez", "zs23004690", "juankuri", "Desarrollo web")
+
+    d.h("2. Qué hice en P07")
+    d.p("Mi parte en el acta es el desarrollo web. En P07 no hubo funciones nuevas; lo mío fue revisar el lado del cliente y "
+        "de nginx con la lista OWASP: que el cliente no confíe en nada que no venga validado del servidor, que nginx no "
+        "publique de más y que la política de contenido (CSP) sea lo más cerrada posible sin romper Angular.")
+    d.tabla(["Aportación", "Dónde se ve"], [
+        ("Revisión del cliente Angular contra A03: ningún uso de innerHTML ni de bypassSecurityTrust; las salidas las escapa Angular; los errores 400, 404 y 422 que ve el usuario son los que devuelve la API", "frontend-angular/src/app/; recorrido_angular.txt casos 06, 07, 14 a 16"),
+        ("Configuración de nginx: server_tokens off, cabeceras X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, client_max_body_size 64k", "frontend-angular/nginx.conf"),
+        ("Política de contenido del cliente: script-src 'self' sin unsafe-inline, style-src con unsafe-inline (Angular pone estilos en línea), connect-src 'self' porque la API se consume por el mismo origen vía nginx, frame-ancestors 'none'", "frontend-angular/nginx.conf; 16_cabeceras_nginx.txt"),
+        ("Comprobación del cliente servido por nginx con la CSP activa, con sesión real y el dashboard recibiendo telemetría", "docs/p07/evidencia/txt/16_cabeceras_nginx.txt; img/26_dashboard_por_nginx.png"),
+        ("Parte extremo a extremo de la prueba E2E: iniciar sesión, atender una alerta como responsable y ver el cambio reflejado", "recorrido_angular.txt casos 12 y 13"),
+    ], anchos=[9.5, 7])
+
+    d.h("3. Una decisión que defiendo: CSP sin unsafe-inline para scripts, aunque eso costara un defecto")
+    d.p("La opción fácil era poner script-src 'self' 'unsafe-inline' y que todo funcionara a la primera. No lo hicimos.")
+    d.vinetas([
+        "Con unsafe-inline la CSP deja de servir contra XSS, que es justo lo que queríamos cubrir en A03: cualquier script que alguien lograra meter en el HTML se ejecutaría.",
+        "Angular compilado no necesita scripts en línea; lo que sí necesita es estilos en línea, por eso style-src lleva unsafe-inline y script-src no. Son dos riesgos distintos y los tratamos distinto.",
+        "connect-src 'self' funciona porque el cliente nunca habla con la API directo: siempre pasa por nginx en el mismo origen. Si algún día la API se sirviera desde otro dominio, habría que agregarlo aquí y en CORS.",
+        "El costo apareció de inmediato: el CLI de Angular agrega un onload en línea al incrustar el CSS crítico, y la CSP lo bloqueó. Lo cuento en la sección 4; se arregló en la configuración de compilación, no relajando la política.",
+    ])
+    d.codigo(d.leer("16_cabeceras_nginx.txt", filtro=lambda l: l.startswith("Server:") or l.startswith("Content-Security-Policy") or l.startswith("X-Frame") or l.startswith("errores de consola")), tam=7.5)
+
+    d.h("4. Un defecto que encontramos al probar: el CSS crítico incrustado rompía la CSP (H7)")
+    d.p("Al revisar el cliente servido por nginx con la CSP activa, la consola marcaba 'Executing inline event handler "
+        "violates the following Content Security Policy directive script-src self'. El index.html compilado traía "
+        "onload=\"this.media='all'\" en la etiqueta de la hoja de estilos: lo pone el CLI de Angular cuando incrusta el CSS "
+        "crítico (inlineCritical), y con eso la hoja global quedaba sin cargar. La corrección fue inlineCritical: false en "
+        "angular.json para producción, de modo que el CSS se carga como archivo normal. Se reconstruyó la imagen y el "
+        "recorrido por nginx terminó sin errores de consola. Quedó como hallazgo H7 y defecto 51 en la bitácora.")
+
+    d.h("5. Lo que no hice o queda pendiente")
+    d.vinetas([
+        "No toqué la API ni la base: el límite de intentos, el filtro de cabeceras y las migraciones son de la integración y de datos.",
+        "La CSP no se probó con TLS ni con otro dominio para la API; en el laboratorio todo es el mismo origen.",
+        "Faltan pruebas de accesibilidad del cliente; no eran parte de P07.",
+    ])
+    _nota_commits(d)
+    d.guardar(ENTREGA / "P07_KURI_JUANPABLO.docx")
+
+
+def individual_pedro():
+    d = Doc("DSW-19559 · P07 · Evidencia individual · Pedro Garcia Padilla")
+    _portada_individual(d, "Pedro Garcia Padilla", "zs23004733", "pedro-gar-pad", "Datos")
+
+    d.h("2. Qué hice en P07")
+    d.p("Mi parte en el acta son los datos. En P07 me tocó revisar PostgreSQL con la lista OWASP (inyección, integridad y "
+        "datos sensibles) y la parte de la guía de despliegue que tiene que ver con la base: respaldo, migraciones y qué "
+        "pasa con los datos cuando hay que volver atrás.")
+    d.tabla(["Aportación", "Dónde se ve"], [
+        ("Revisión de A03 en los repositorios: todas las consultas con parámetros con nombre (NamedParameterJdbcTemplate); ningún valor del usuario concatenado en SQL", "api-spring/src/main/java/.../*Repository.java; 15_revision_seguridad.txt"),
+        ("Lo que la base garantiza sola: CHECK en origen, transporte y estado; FK con ON DELETE SET NULL en evento_iot; UNIQUE donde aplica; TIMESTAMPTZ en todas las fechas", "sql/01_schema.sql, sql/05_p06_evento_iot.sql"),
+        ("Comprobación de que los casos negativos no dejan rastro: el conteo de lecturas y alertas antes y después de los 400/422 es el mismo", "sql/03_consultas_verificacion.sql; 08_postgres_antes.txt y 12_postgres_despues.txt"),
+        ("Migraciones idempotentes: la de P06 se aplica dos veces seguidas sin error ni filas tocadas", "08c_migracion_p06.txt"),
+        ("Sección de respaldo y rollback de la guía: pg_dump en formato custom, restauración con pg_restore y la regla de no revertir migraciones aditivas", "docs/p07/despliegue.md"),
+        ("Usuario de la base sin privilegios de superusuario y credenciales solo en docker/.env", "docker/docker-compose.yml; docker/.env.example"),
+    ], anchos=[9.5, 7])
+
+    d.h("3. Una decisión que defiendo: las migraciones no se revierten; los datos se restauran")
+    d.p("Para el rollback de la guía había dos caminos: escribir una migración inversa por cada cambio de esquema, o "
+        "tratar las migraciones como aditivas y volver atrás solo el código. Elegimos lo segundo.")
+    d.vinetas([
+        "Todas nuestras migraciones agregan (tablas, columnas con valor por omisión, índices) y son idempotentes con IF NOT EXISTS. La versión anterior del código funciona sobre el esquema nuevo porque no sabe de las columnas extra, así que volver al jar anterior no necesita tocar la base.",
+        "Una migración inversa que borre evento_iot o atendida_en destruiría datos reales por un problema de código. Si de verdad hay que volver atrás los datos, se restaura el respaldo de pg_dump tomado antes de actualizar, que es un paso de la guía.",
+        "El costo: el esquema solo crece. Para un laboratorio de siete tablas más una es aceptable; en un sistema grande habría que limpiar columnas muertas en una migración posterior, ya con calma.",
+    ])
+    d.codigo(d.leer("08c_migracion_p06.txt", max_lineas=8), tam=8)
+
+    d.h("4. Un defecto que revisé: lecturas y alertas duplicadas por reenvío del broker")
+    d.p("Con QoS 1 el broker puede entregar el mismo mensaje dos veces. Sin control, cada reenvío sería una lectura y, si "
+        "venía fuera del umbral, una alerta más. Revisé cómo se resuelve: la ingesta busca un evento aceptado con el mismo "
+        "dispositivo e instante antes de insertar, y el contrato tiene un caso que reenvía exactamente el mismo mensaje y "
+        "espera 422 con motivo 'duplicado'. En la primera corrida de P06 ese caso estaba mal planteado (pedía la hora otra "
+        "vez, así que nunca era duplicado) y se aceptaba; se corrigió la prueba, no el código, y ahora falla si alguien "
+        "quita la comprobación. La resolución es de un segundo, que es la del instante que mandan los dispositivos.")
+    d.codigo(d.leer("pruebas_api_resultados.txt", filtro=lambda l: "duplicado" in l.lower()), tam=8)
+
+    d.h("5. Lo que no hice o queda pendiente")
+    d.vinetas([
+        "No hice pruebas de concurrencia sobre el cambio de estado de alertas; la protección es por construcción (UPDATE condicional, 409 si 0 filas).",
+        "La retención de la bitácora evento_iot no tiene política; cleanup.sh la vacía.",
+        "El cifrado de la base en reposo y TLS entre la API y PostgreSQL quedan declarados: todo corre en la red interna de Docker.",
+    ])
+    _nota_commits(d)
+    d.guardar(ENTREGA / "P07_GARCIA_PEDRO.docx")
 
 
 if __name__ == "__main__":
     equipo()
     individual()
     individual_ariadna()
+    individual_juan_pablo()
+    individual_pedro()

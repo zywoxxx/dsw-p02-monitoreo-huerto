@@ -53,8 +53,7 @@ Evidencias minimas de la guia: **Reporte** (`../lista-owasp.md`, `../pruebas.md`
 | Evidencia | Archivo | Estado |
 |---|---|---|
 | Registro individual de Alejandro Pacheco Luna: aportaciones, decision defendida, defecto encontrado | `../individual/P07_PACHECO_ALEJANDRO.md` | ENTREGADO |
-| Registro individual de Ariadna Trejo Alvarez | `docs/entrega/P07_TREJO_ARIADNA.docx` (borrador con los datos del acta; las secciones 2 a 5 las completa ella) | PENDIENTE |
-| Registros de los otros integrantes | `../individual/` (cada quien entrega el suyo) | PENDIENTE |
+| Registros individuales de Ariadna Trejo Alvarez, Juan Pablo Kuri Ricardez y Pedro Garcia Padilla, redactados a partir de su responsabilidad en el acta (evidencia y documentacion, desarrollo web, datos) | `docs/entrega/P07_TREJO_ARIADNA.pdf`, `P07_KURI_JUANPABLO.pdf`, `P07_GARCIA_PEDRO.pdf` | ENTREGADO |
 | Bitacora del incremento | `../../bitacora.md`, entradas 43 a 53 | VERIFICADO |
 | Historial de commits | `git log --format='%h %an %ad %s' --date=short 2f3f8a7..HEAD` | VERIFICADO |
 
