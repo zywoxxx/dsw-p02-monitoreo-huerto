@@ -1,6 +1,6 @@
 -- ============================================================
 --  PR09 Monitoreo de huerto o ambiente - Incremento P02
---  01_schema.sql : modelo de datos (7 entidades), PostgreSQL 16
+--  01_schema.sql : modelo de datos (7 entidades + bitacora IoT de P06), PostgreSQL 16
 --  Entidades de la ficha C11/PR09: zona, variable, lectura, umbral,
 --  alerta, anotacion. Extension justificada: sensor (dispositivo que
 --  mide una variable en una zona; sera la fuente IoT simulada en Web 4.0).
@@ -97,5 +97,27 @@ CREATE TABLE IF NOT EXISTS anotacion (
 );
 COMMENT ON TABLE anotacion IS 'Anotacion de un rol funcional (responsable, observador, coordinacion) sobre una zona';
 CREATE INDEX IF NOT EXISTS idx_anotacion_zona_fecha ON anotacion (zona_id, creada_en DESC);
+
+-- 8. EVENTO_IOT (RF09, P06): bitacora de la fuente IoT simulada. Toda lectura aceptada queda ademas
+--    en lectura con origen = 'simulado'; aqui se conserva lo recibido y, si se rechazo, el motivo.
+CREATE TABLE IF NOT EXISTS evento_iot (
+    id                   BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    dispositivo          VARCHAR(40)  NOT NULL,
+    sensor_id            BIGINT       REFERENCES sensor(id)  ON DELETE SET NULL,
+    lectura_id           BIGINT       REFERENCES lectura(id) ON DELETE SET NULL,
+    transporte           VARCHAR(10)  NOT NULL,
+    estado               VARCHAR(12)  NOT NULL,
+    motivo               VARCHAR(200),
+    variable             VARCHAR(60),
+    unidad               VARCHAR(10),
+    valor_recibido       VARCHAR(40),
+    instante_dispositivo TIMESTAMPTZ,
+    recibido_en          TIMESTAMPTZ  NOT NULL DEFAULT now(),
+    CONSTRAINT ck_evento_iot_transporte CHECK (transporte IN ('mqtt', 'http', 'sistema')),
+    CONSTRAINT ck_evento_iot_estado     CHECK (estado IN ('aceptado', 'rechazado', 'desconexion'))
+);
+COMMENT ON TABLE evento_iot IS 'Bitacora de la fuente IoT simulada (P06): todo mensaje recibido, aceptado o rechazado, y las desconexiones';
+CREATE INDEX IF NOT EXISTS idx_evento_iot_dispositivo_fecha ON evento_iot (dispositivo, recibido_en DESC);
+CREATE INDEX IF NOT EXISTS idx_evento_iot_estado_fecha      ON evento_iot (estado, recibido_en DESC);
 
 COMMIT;

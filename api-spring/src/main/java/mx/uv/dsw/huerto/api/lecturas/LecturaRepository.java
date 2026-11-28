@@ -70,6 +70,20 @@ public class LecturaRepository {
         return id == null ? 0 : id;
     }
 
+    /**
+     * P06: lectura que llega de la fuente IoT. Se guarda con origen = 'simulado' (nunca se presenta como
+     * medicion real) y con el instante que declaro el dispositivo, no el del servidor.
+     */
+    public long insertarLecturaSimulada(long sensorId, BigDecimal valor, OffsetDateTime instante, String observacion) {
+        Long id = jdbc.queryForObject(
+            "INSERT INTO lectura (sensor_id, valor, origen, observacion, registrado_en) "
+            + "VALUES (:sensorId, :valor, 'simulado', :obs, :instante) RETURNING id",
+            new MapSqlParameterSource().addValue("sensorId", sensorId).addValue("valor", valor)
+                .addValue("obs", observacion, Types.VARCHAR)
+                .addValue("instante", instante, Types.TIMESTAMP_WITH_TIMEZONE), Long.class);
+        return id == null ? 0 : id;
+    }
+
     public void insertarAlerta(long lecturaId, String nivel, String mensaje) {
         jdbc.update("INSERT INTO alerta (lectura_id, nivel, mensaje) VALUES (:lecturaId, :nivel, :mensaje)",
             new MapSqlParameterSource().addValue("lecturaId", lecturaId).addValue("nivel", nivel).addValue("mensaje", mensaje));

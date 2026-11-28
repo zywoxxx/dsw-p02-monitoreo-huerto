@@ -1,0 +1,17 @@
+- Generating browser application bundles (phase: setup)...
+✔ Browser application bundle generation complete.
+✔ Browser application bundle generation complete.
+- Copying assets...
+✔ Copying assets complete.
+- Generating index html...
+✔ Index html generation complete.
+
+Initial Chunk Files           | Names         |  Raw Size | Estimated Transfer Size
+main.8f0b942070dd00f7.js      | main          | 333.80 kB |                84.22 kB
+polyfills.c6086f7132c2ae25.js | polyfills     |  33.04 kB |                10.64 kB
+styles.293e71b2a2b3279b.css   | styles        |   6.68 kB |                 1.79 kB
+runtime.6b2d3b1dbfec6fe7.js   | runtime       | 910 bytes |               518 bytes
+
+| Initial Total | 374.42 kB |                97.16 kB
+
+Build at: 2026-11-28T03:17:34.355Z - Hash: 5afba9500772fad7 - Time: 9010ms

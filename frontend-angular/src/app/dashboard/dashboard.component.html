@@ -1,0 +1,109 @@
+<div class="aviso aviso-error" *ngIf="error" id="aviso-error" role="alert">
+  <strong>{{ error.mensaje }}</strong> <span class="nota">({{ error.codigo }})</span>
+</div>
+
+<section class="tarjeta" id="estado-fuente">
+  <div class="encabezado">
+    <h2>Fuente IoT simulada</h2>
+    <label><input type="checkbox" id="pausar" [(ngModel)]="pausado"> pausar actualizacion</label>
+  </div>
+  <div class="estado-fuente" *ngIf="fuente; else cargandoFuente">
+    <span>Broker MQTT: <span class="etiqueta" id="estado-mqtt" [ngClass]="fuente.mqtt === 'CONECTADO' ? 'etiqueta-EN_LINEA' : fuente.mqtt === 'DESCONECTADO' ? 'etiqueta-DESCONECTADO' : 'etiqueta-SIN_DATOS'">{{ fuente.mqtt }}</span>
+      <span class="nota" *ngIf="fuente.mqttMensajes !== undefined"> · {{ fuente.mqttMensajes }} mensajes desde el arranque</span></span>
+    <span>Ingesta HTTP: <span class="etiqueta" [ngClass]="fuente.ingestaHttp === 'HABILITADA' ? 'etiqueta-EN_LINEA' : 'etiqueta-SIN_DATOS'">{{ fuente.ingestaHttp }}</span></span>
+    <span>Frecuencia esperada: cada <strong>{{ fuente.intervaloSegundos }} s</strong>; sin senal tras <strong>{{ fuente.plazoSinSenalSegundos }} s</strong></span>
+    <span class="nota" *ngIf="ultimaActualizacion" id="ultima-actualizacion">Dashboard actualizado {{ ultimaActualizacion | date: 'HH:mm:ss' }} (cada {{ refrescoSegundos }} s)</span>
+  </div>
+  <ng-template #cargandoFuente><p class="nota">Consultando la API...</p></ng-template>
+  <p class="nota">Todos los datos son simulados y se guardan etiquetados como <code>simulado</code>; nunca se presentan como mediciones reales.</p>
+</section>
+
+<section class="tarjeta">
+  <div class="encabezado">
+    <h2>Dispositivos</h2>
+    <span class="nota" id="resumen">{{ resumen.enLinea }} en linea · {{ resumen.sinSenal }} sin senal · {{ resumen.alertas }} alertas pendientes · {{ resumen.rechazados }} datos rechazados</span>
+  </div>
+  <div class="tarjetas" id="dispositivos">
+    <div class="dispositivo" *ngFor="let d of dispositivos" [attr.data-codigo]="d.codigo"
+         [ngClass]="['estado-' + d.estado, seleccionado?.sensorId === d.sensorId ? 'seleccionado' : '']" (click)="seleccionar(d)">
+      <div class="codigo">{{ d.codigo }}</div>
+      <div class="valor" *ngIf="d.ultimoValor !== undefined; else sinValor">{{ d.ultimoValor }} <small>{{ d.unidad }}</small>
+        <span class="etiqueta" [ngClass]="'etiqueta-' + d.ultimaAlerta" *ngIf="d.ultimaAlerta">{{ d.ultimaAlerta }}</span></div>
+      <ng-template #sinValor><div class="valor">-</div></ng-template>
+      <div class="detalle">{{ d.variable }} · {{ d.zona }}</div>
+      <div class="detalle"><span class="etiqueta" [ngClass]="'etiqueta-' + d.estado">{{ textoEstado(d) }}</span></div>
+      <div class="detalle" *ngIf="d.ultimoInstante">ultimo dato {{ d.ultimoInstante | date: 'HH:mm:ss' }}</div>
+      <div class="detalle">{{ d.eventosAceptados }} aceptados · {{ d.eventosRechazados }} rechazados · {{ d.alertasPendientes }} alertas pend.</div>
+    </div>
+  </div>
+  <p class="vacio" *ngIf="dispositivos.length === 0" id="sin-dispositivos">No hay dispositivos registrados.</p>
+</section>
+
+<section class="tarjeta" *ngIf="seleccionado" id="serie">
+  <div class="encabezado">
+    <h2>{{ seleccionado.codigo }} · {{ seleccionado.variable }} ({{ seleccionado.unidad }})</h2>
+    <label>Ventana
+      <select id="ventana" [ngModel]="minutos" (ngModelChange)="cambiarVentana($event)">
+        <option [ngValue]="5">5 min</option>
+        <option [ngValue]="15">15 min</option>
+        <option [ngValue]="60">1 h</option>
+        <option [ngValue]="360">6 h</option>
+        <option [ngValue]="1440">24 h</option>
+      </select>
+    </label>
+  </div>
+  <p class="vacio" *ngIf="serie.length === 0" id="sin-serie">Sin lecturas en la ventana elegida.</p>
+  <svg class="grafica" *ngIf="serie.length > 0 && escala as e" [attr.viewBox]="'0 0 ' + ancho + ' ' + alto" preserveAspectRatio="none" id="grafica">
+    <line class="eje" x1="48" [attr.y1]="alto - 28" [attr.x2]="ancho - 12" [attr.y2]="alto - 28"></line>
+    <line class="eje" x1="48" y1="12" x2="48" [attr.y2]="alto - 28"></line>
+    <ng-container *ngFor="let m of marcasY">
+      <text x="4" [attr.y]="y(m) + 4">{{ m | number: '1.0-1' }}</text>
+    </ng-container>
+    <ng-container *ngFor="let t of marcasX; let i = index">
+      <text [attr.x]="x(t) - (i === 2 ? 44 : i === 1 ? 22 : 0)" [attr.y]="alto - 12">{{ t | date: 'HH:mm:ss' }}</text>
+    </ng-container>
+    <line class="umbral" *ngIf="seleccionado.umbralMinimo !== undefined" x1="48" [attr.x2]="ancho - 12" [attr.y1]="y(seleccionado.umbralMinimo)" [attr.y2]="y(seleccionado.umbralMinimo)"></line>
+    <line class="umbral" *ngIf="seleccionado.umbralMaximo !== undefined" x1="48" [attr.x2]="ancho - 12" [attr.y1]="y(seleccionado.umbralMaximo)" [attr.y2]="y(seleccionado.umbralMaximo)"></line>
+    <path class="linea" [attr.d]="trazo"></path>
+    <circle *ngFor="let p of serie" [attr.cx]="x(p.instante)" [attr.cy]="y(p.valor)" r="3"
+            [ngClass]="p.alerta ? 'punto punto-alerta' : p.origen === 'manual' ? 'punto punto-manual' : 'punto'">
+      <title>{{ p.instante | date: 'yyyy-MM-dd HH:mm:ss' }} · {{ p.valor }} {{ seleccionado.unidad }} · {{ p.origen }}{{ p.alerta ? ' · alerta ' + p.alerta : '' }}</title>
+    </circle>
+  </svg>
+  <div class="leyenda" *ngIf="serie.length > 0">
+    <span class="l-ok">simulado en rango</span><span class="l-alerta">con alerta</span><span class="l-manual">captura manual</span>
+    <span class="l-umbral">umbral operativo [{{ seleccionado.umbralMinimo }}, {{ seleccionado.umbralMaximo }}]</span>
+    <span class="nota">{{ serie.length }} puntos</span>
+  </div>
+</section>
+
+<section class="tarjeta">
+  <div class="encabezado">
+    <h2>Bitacora de la fuente</h2>
+    <label>Mostrar
+      <select id="filtro-evento" [(ngModel)]="filtroEstado" (change)="cambiarFiltro()">
+        <option value="">todo</option>
+        <option value="aceptado">aceptados</option>
+        <option value="rechazado">rechazados (datos anomalos)</option>
+        <option value="desconexion">desconexiones</option>
+      </select>
+    </label>
+  </div>
+  <p class="vacio" *ngIf="eventos.total === 0" id="sin-eventos">Aun no se ha recibido telemetria.</p>
+  <div class="tabla-scroll" *ngIf="eventos.total > 0">
+    <table id="tabla-eventos">
+      <thead><tr><th>Recibido</th><th>Dispositivo</th><th>Via</th><th>Resultado</th><th>Detalle</th><th>Instante del dispositivo</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let e of eventos.contenido" [attr.data-id]="e.id" [attr.data-estado]="e.estado">
+          <td class="num">{{ e.recibidoEn | date: 'HH:mm:ss' }}</td>
+          <td><code>{{ e.dispositivo }}</code></td>
+          <td><span class="etiqueta" [ngClass]="'etiqueta-' + e.transporte">{{ e.transporte }}</span></td>
+          <td><span class="etiqueta" [ngClass]="'etiqueta-' + e.estado">{{ e.estado }}</span></td>
+          <td class="motivo">{{ describe(e) }}</td>
+          <td class="num">{{ e.instanteDispositivo ? (e.instanteDispositivo | date: 'HH:mm:ss') : '-' }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="nota">Ultimos {{ eventos.contenido.length }} de {{ eventos.total }} eventos.</p>
+  </div>
+</section>

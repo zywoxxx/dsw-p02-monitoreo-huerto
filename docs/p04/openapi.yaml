@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: PR09 Monitoreo de huerto o ambiente - API REST
-  version: 0.5.0
+  version: 0.6.0
   description: |
     Contrato de la API Web 3.0 del equipo DSW-E01 (PR09). Se escribio a mano antes que el codigo (P04) y
     se completo en P05. Cliente: Angular 16. Servidor: Spring Boot 2.7 con Java 11. Base: PostgreSQL 16
@@ -15,11 +15,18 @@ info:
     - POST /api/anotaciones responde Location y valida que la lectura referida pertenezca a la zona (422).
     - Se agregan GET /api/alertas/{id} y GET /api/anotaciones/{id}.
 
+    Cambios de 0.5.0 a 0.6.0 (P06, Web 4.0):
+    - Fuente IoT simulada: POST /api/telemetria (ingesta por HTTP con clave de dispositivo, misma validacion que MQTT).
+    - Dashboard: GET /api/telemetria/estado, /dispositivos, /eventos, /serie.
+    - Toda lectura aceptada de la fuente queda en lectura con origen = 'simulado'; todo mensaje queda en evento_iot.
+    - El esquema de telemetria (MensajeTelemetria) es el mismo que viaja por MQTT en huerto/telemetria/{dispositivo}.
+
     Todos los datos son ficticios.
 servers:
   - url: http://localhost:8081
     description: Backend local de desarrollo
 tags:
+  - name: telemetria
   - name: salud
   - name: acceso
   - name: catalogos
@@ -353,6 +360,121 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /api/telemetria:
+    post:
+      tags: [telemetria]
+      summary: Ingesta de un mensaje de telemetria por HTTP (RF09). Misma validacion que el canal MQTT.
+      description: |
+        No usa token de persona: el dispositivo se autentica con la cabecera X-Clave-Dispositivo (IOT_CLAVE).
+        El mensaje siempre queda registrado en la bitacora evento_iot. Si se acepta, se crea una lectura con
+        origen 'simulado' (y su alerta si sale del umbral) y se responde 201; si se rechaza (dispositivo no
+        registrado o inactivo, variable o unidad distintas a las del sensor, valor no numerico o con mas de dos
+        decimales, instante futuro, de hace mas de 24 h o repetido, valor fuera del rango fisico) se responde 422
+        con el motivo.
+      operationId: ingresarTelemetria
+      security: []
+      parameters:
+        - { name: X-Clave-Dispositivo, in: header, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MensajeTelemetria' }
+            example: { dispositivo: SEN-A-TEMP-01, instante: "2026-11-20T11:59:50Z", variable: Temperatura ambiente, unidad: C, valor: "24.37" }
+      responses:
+        '201':
+          description: Mensaje aceptado; lectura simulada creada
+          headers:
+            Location: { description: Ruta de la lectura creada, schema: { type: string, example: /api/lecturas/139 } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventoIot' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401':
+          description: Clave de dispositivo ausente o incorrecta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: Mensaje rechazado; el evento queda registrado con el motivo y no se guarda lectura
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventoIot' }
+              example: { id: 27, dispositivo: SEN-A-TEMP-01, sensorId: 2, transporte: http, estado: rechazado, motivo: "fuera del rango fisico [-10.00, 60.00] C", variable: Temperatura ambiente, unidad: C, valorRecibido: "150", instanteDispositivo: "2026-11-20T11:59:50Z", recibidoEn: "2026-11-20T11:59:51.120Z" }
+        '503':
+          description: Ingesta por HTTP deshabilitada (sin IOT_CLAVE) o PostgreSQL no responde
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/telemetria/estado:
+    get:
+      tags: [telemetria]
+      summary: "Estado de la fuente IoT: conexion al broker, ingesta HTTP, frecuencia esperada y plazo sin senal"
+      operationId: estadoTelemetria
+      responses:
+        '200':
+          description: Estado de la fuente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoTelemetria' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /api/telemetria/dispositivos:
+    get:
+      tags: [telemetria]
+      summary: Estado de cada dispositivo (sensor) para el dashboard; lo calcula la API con el intervalo esperado
+      operationId: dispositivos
+      responses:
+        '200':
+          description: Un elemento por sensor, aunque nunca haya enviado
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/EstadoDispositivo' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /api/telemetria/eventos:
+    get:
+      tags: [telemetria]
+      summary: Bitacora de la fuente, del evento mas reciente al mas antiguo (aceptados, rechazados y desconexiones)
+      operationId: eventosTelemetria
+      parameters:
+        - { name: dispositivo, in: query, required: false, schema: { type: string, maxLength: 40 } }
+        - { name: estado, in: query, required: false, schema: { type: string, enum: [aceptado, rechazado, desconexion] } }
+        - { name: pagina, in: query, required: false, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: tamano, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: Pagina de eventos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaEventos' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /api/telemetria/serie:
+    get:
+      tags: [telemetria]
+      summary: Serie temporal de un sensor (lecturas manuales y simuladas) para la grafica del dashboard
+      operationId: serieTelemetria
+      parameters:
+        - { name: sensorId, in: query, required: true, schema: { type: integer, format: int64, minimum: 1 } }
+        - { name: desde, in: query, required: false, schema: { type: string, format: date-time }, description: Por omision una hora antes de hasta }
+        - { name: hasta, in: query, required: false, schema: { type: string, format: date-time }, description: Por omision ahora }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 500, default: 120 } }
+      responses:
+        '200':
+          description: Puntos de la mas antigua a la mas reciente dentro de la ventana
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PuntoSerie' }
+        '400': { $ref: '#/components/responses/Validacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
 security:
   - tokenPortador: []
 
@@ -566,6 +688,93 @@ components:
         tamano: { type: integer, minimum: 1 }
         total: { type: integer, format: int64, minimum: 0 }
 
+    MensajeTelemetria:
+      type: object
+      description: Esquema de telemetria del PR09; es el mismo cuerpo que publica el simulador en MQTT
+      required: [dispositivo, instante, variable, unidad, valor]
+      properties:
+        dispositivo: { type: string, maxLength: 40, description: Codigo del sensor registrado, example: SEN-A-TEMP-01 }
+        instante: { type: string, format: date-time, description: Instante de la medicion segun el dispositivo (ISO-8601) }
+        variable: { type: string, example: Temperatura ambiente }
+        unidad: { type: string, example: C }
+        valor: { type: string, description: "Numero como texto con maximo dos decimales; no se redondea", example: "24.37" }
+
+    EventoIot:
+      type: object
+      required: [id, dispositivo, transporte, estado, recibidoEn]
+      properties:
+        id: { type: integer, format: int64 }
+        dispositivo: { type: string }
+        sensorId: { type: integer, format: int64, description: Ausente si el dispositivo no esta registrado }
+        lecturaId: { type: integer, format: int64, description: Solo si el evento se acepto }
+        transporte: { type: string, enum: [mqtt, http, sistema] }
+        estado: { type: string, enum: [aceptado, rechazado, desconexion] }
+        motivo: { type: string, maxLength: 200 }
+        variable: { type: string }
+        unidad: { type: string }
+        valorRecibido: { type: string, description: Tal cual llego aunque no sea numerico }
+        instanteDispositivo: { type: string, format: date-time }
+        recibidoEn: { type: string, format: date-time }
+        alerta: { type: string, enum: [BAJA, ALTA], description: Si la lectura aceptada genero alerta }
+
+    PaginaEventos:
+      type: object
+      required: [contenido, pagina, tamano, total]
+      properties:
+        contenido:
+          type: array
+          items: { $ref: '#/components/schemas/EventoIot' }
+        pagina: { type: integer, minimum: 0 }
+        tamano: { type: integer, minimum: 1 }
+        total: { type: integer, format: int64, minimum: 0 }
+
+    EstadoDispositivo:
+      type: object
+      required: [sensorId, codigo, activo, zona, variable, unidad, estado, eventosAceptados, eventosRechazados, alertasPendientes]
+      properties:
+        sensorId: { type: integer, format: int64 }
+        codigo: { type: string }
+        activo: { type: boolean }
+        zona: { type: string }
+        variable: { type: string }
+        unidad: { type: string }
+        umbralMinimo: { type: number }
+        umbralMaximo: { type: number }
+        estado:
+          type: string
+          enum: [EN_LINEA, SIN_SENAL, DESCONECTADO, SIN_DATOS, INACTIVO]
+          description: "SIN_SENAL cuando pasa mas de tolerancia x intervalo sin mensaje; DESCONECTADO si el dispositivo dejo su ultima voluntad"
+        ultimoValor: { type: number }
+        ultimoInstante: { type: string, format: date-time, description: Instante del ultimo mensaje aceptado segun el dispositivo }
+        ultimoEvento: { type: string, format: date-time, description: Recepcion del ultimo evento de cualquier tipo }
+        segundosSinSenal: { type: integer, format: int64 }
+        ultimaAlerta: { type: string, enum: [BAJA, ALTA] }
+        eventosAceptados: { type: integer, format: int64 }
+        eventosRechazados: { type: integer, format: int64 }
+        alertasPendientes: { type: integer, format: int64 }
+
+    PuntoSerie:
+      type: object
+      required: [lecturaId, instante, valor, origen]
+      properties:
+        lecturaId: { type: integer, format: int64 }
+        instante: { type: string, format: date-time }
+        valor: { type: number }
+        origen: { type: string, enum: [manual, simulado] }
+        alerta: { type: string, enum: [BAJA, ALTA] }
+
+    EstadoTelemetria:
+      type: object
+      required: [intervaloSegundos, plazoSinSenalSegundos, ingestaHttp, mqtt]
+      properties:
+        intervaloSegundos: { type: integer }
+        plazoSinSenalSegundos: { type: integer, format: int64 }
+        ingestaHttp: { type: string, enum: [HABILITADA, DESHABILITADA] }
+        mqtt: { type: string, enum: [CONECTADO, DESCONECTADO, DESHABILITADO] }
+        mqttUrl: { type: string }
+        mqttMensajes: { type: integer, format: int64 }
+        mqttUltimoMensaje: { type: string, format: date-time }
+
     ErrorCampo:
       type: object
       required: [campo, mensaje]
@@ -579,7 +788,7 @@ components:
       properties:
         codigo:
           type: string
-          enum: [VALIDACION, NO_AUTENTICADO, ROL_SIN_PERMISO, NO_ENCONTRADO, CONFLICTO, REGLA_DE_NEGOCIO, METODO_NO_PERMITIDO, BASE_NO_DISPONIBLE, ERROR_INTERNO]
+          enum: [VALIDACION, NO_AUTENTICADO, ROL_SIN_PERMISO, NO_ENCONTRADO, CONFLICTO, REGLA_DE_NEGOCIO, METODO_NO_PERMITIDO, DEMASIADAS_PETICIONES, INGESTA_DESHABILITADA, BASE_NO_DISPONIBLE, ERROR_INTERNO]
         mensaje: { type: string }
         errores:
           type: array

@@ -2,7 +2,7 @@
   <div class="contenedor barra">
     <div>
       <h1>PR09 · Monitoreo de huerto o ambiente</h1>
-      <p class="subtitulo">Web 3.0 · Angular 16 + API Spring Boot (Java 11) + PostgreSQL 16</p>
+      <p class="subtitulo">Web 3.0 / 4.0 · Angular 16 + API Spring Boot (Java 11) + PostgreSQL 16 + MQTT</p>
     </div>
     <div class="sesion" *ngIf="sesion.sesion as s">
       <span id="usuario-sesion">{{ s.usuario }} · <strong>{{ s.rol }}</strong></span>
@@ -13,6 +13,7 @@
     <a routerLink="/lecturas" routerLinkActive="activo">Lecturas</a>
     <a routerLink="/alertas" routerLinkActive="activo">Alertas</a>
     <a routerLink="/anotaciones" routerLinkActive="activo">Anotaciones</a>
+    <a routerLink="/dashboard" routerLinkActive="activo">Dashboard IoT</a>
   </nav>
 </header>
 

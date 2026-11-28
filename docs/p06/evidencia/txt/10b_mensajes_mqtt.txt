@@ -1,0 +1,34 @@
+huerto/telemetria/SEN-A-TEMP-01 {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-11-28T03:17:55Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "23.94"}
+huerto/telemetria/SEN-A-HSUE-01 {"dispositivo": "SEN-A-HSUE-01", "instante": "2026-11-28T03:17:55Z", "variable": "Humedad de suelo", "unidad": "%", "valor": "59.27"}
+huerto/telemetria/SEN-I1-TEMP-01 {"dispositivo": "SEN-I1-TEMP-01", "instante": "2026-11-28T03:17:55Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "23.01"}
+huerto/telemetria/SEN-I1-HAIR-01 {"dispositivo": "SEN-I1-HAIR-01", "instante": "2026-11-28T03:17:55Z", "variable": "Humedad relativa", "unidad": "%", "valor": "65.24"}
+huerto/telemetria/SEN-I1-LUZ-01 {"dispositivo": "SEN-I1-LUZ-01", "instante": "2026-11-28T03:17:55Z", "variable": "Luminosidad", "unidad": "lux", "valor": "18233.79"}
+huerto/telemetria/SEN-A-TEMP-01 {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-11-28T03:17:57Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "23.46"}
+huerto/telemetria/SEN-A-HSUE-01 {"dispositivo": "SEN-A-HSUE-01", "instante": "2026-11-28T03:17:57Z", "variable": "Humedad de suelo", "unidad": "%", "valor": "58.04"}
+huerto/telemetria/SEN-I1-TEMP-01 {"dispositivo": "SEN-I1-TEMP-01", "instante": "2026-11-28T05:17:57Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "23.20"}
+huerto/telemetria/SEN-I1-HAIR-01 {"dispositivo": "SEN-I1-HAIR-01", "instante": "2026-11-28T03:17:57Z", "variable": "Humedad relativa", "unidad": "%", "valor": "66.36"}
+huerto/telemetria/SEN-I1-LUZ-01 {"dispositivo": "SEN-I1-LUZ-01", "instante": "2026-11-28T03:17:57Z", "variable": "Luminosidad", "unidad": "lux", "valor": "0.00"}
+huerto/telemetria/SEN-A-TEMP-01 {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-11-28T03:17:59Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "130.00"}
+huerto/telemetria/SEN-A-HSUE-01 {"dispositivo": "SEN-A-HSUE-01", "instante": "2026-11-28T03:17:59Z", "variable": "Humedad de suelo", "unidad": "%", "valor": "58.34"}
+huerto/telemetria/SEN-I1-TEMP-01 {"dispositivo": "SEN-I1-TEMP-01", "instante": "2026-11-28T03:17:59Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "23.03"}
+huerto/telemetria/SEN-I1-HAIR-01 {"dispositivo": "SEN-I1-HAIR-01", "instante": "2026-11-28T03:17:59Z", "variable": "Humedad relativa", "unidad": "%", "valor": "65.627"}
+huerto/telemetria/SEN-I1-LUZ-01 {"dispositivo": "SEN-I1-LUZ-01", "instante": "2026-11-28T03:17:59Z", "variable": "Luminosidad", "unidad": "lux", "valor": "18441.39"}
+huerto/telemetria/SEN-X-FALSO-99 {"dispositivo": "SEN-X-FALSO-99", "instante": "2026-11-28T03:18:01Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "22.88"}
+huerto/telemetria/SEN-A-HSUE-01 {"dispositivo": "SEN-A-HSUE-01", "instante": "2026-11-28T03:18:01Z", "variable": "Humedad de suelo", "unidad": "%", "valor": "59.83"}
+huerto/telemetria/SEN-I1-TEMP-01 {"dispositivo": "SEN-I1-TEMP-01", "instante": "2026-11-28T03:18:01Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "23.24"}
+huerto/telemetria/SEN-I1-HAIR-01 {"dispositivo": "SEN-I1-HAIR-01", "instante": "2026-11-28T03:18:01Z", "variable": "Humedad relativa", "unidad": "%", "valor": "45.20"}
+huerto/telemetria/SEN-I1-LUZ-01 {"dispositivo": "SEN-I1-LUZ-01", "instante": "2026-11-28T03:18:01Z", "variable": "Luminosidad", "unidad": "lux", "valor": "17735.662"}
+huerto/telemetria/SEN-A-TEMP-01 {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-11-28T03:18:03Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "22.74"}
+huerto/telemetria/SEN-A-HSUE-01 {"dispositivo": "SEN-A-HSUE-01", "instante": "2026-11-28T03:18:03Z", "variable": "Humedad de suelo", "unidad": "%", "valor": "210.00"}
+huerto/telemetria/SEN-I1-TEMP-01 {"dispositivo": "SEN-I1-TEMP-01", "instante": "2026-11-28T05:18:03Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "23.66"}
+huerto/telemetria/SEN-I1-HAIR-01 {"dispositivo": "SEN-I1-HAIR-01", "instante": "2026-11-28T03:18:03Z", "variable": "Humedad relativa", "unidad": "%", "valor": "66.13"}
+huerto/telemetria/SEN-I1-LUZ-01 {"dispositivo": "SEN-I1-LUZ-01", "instante": "2026-11-28T03:18:03Z", "variable": "Luminosidad", "unidad": "lux", "valor": "16967.13"}
+huerto/telemetria/SEN-A-TEMP-01 {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-11-28T03:18:05Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "34.40"}
+huerto/telemetria/SEN-A-HSUE-01 {"dispositivo": "SEN-A-HSUE-01", "instante": "2026-11-28T03:18:05Z", "variable": "Humedad de suelo", "unidad": "%", "valor": "59.42"}
+huerto/telemetria/SEN-I1-TEMP-01 {"dispositivo": "SEN-I1-TEMP-01", "instante": "2026-11-28T03:18:05Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "error"}
+huerto/telemetria/SEN-I1-HAIR-01 {"dispositivo": "SEN-I1-HAIR-01", "instante": "2026-11-28T05:18:05Z", "variable": "Humedad relativa", "unidad": "%", "valor": "65.17"}
+huerto/telemetria/SEN-I1-LUZ-01 {"dispositivo": "SEN-I1-LUZ-01", "instante": "2026-11-28T03:18:05Z", "variable": "Luminosidad", "unidad": "lux", "valor": "16386.95"}
+huerto/telemetria/SEN-A-TEMP-01 {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-11-28T03:18:11Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "23.69"}
+huerto/telemetria/SEN-A-TEMP-01 {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-11-28T03:18:13Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "23.53"}
+huerto/estado/SEN-A-TEMP-01 {"dispositivo": "SEN-A-TEMP-01", "estado": "desconectado", "instante": "2026-11-28T03:18:11Z"}
+Timed out

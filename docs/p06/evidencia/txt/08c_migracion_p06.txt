@@ -1,0 +1,19 @@
+BEGIN
+CREATE TABLE
+NOTICE:  relation "evento_iot" already exists, skipping
+COMMENT
+NOTICE:  relation "idx_evento_iot_dispositivo_fecha" already exists, skipping
+CREATE INDEX
+NOTICE:  relation "idx_evento_iot_estado_fecha" already exists, skipping
+CREATE INDEX
+COMMIT
+BEGIN
+CREATE TABLE
+NOTICE:  relation "evento_iot" already exists, skipping
+COMMENT
+CREATE INDEX
+NOTICE:  relation "idx_evento_iot_dispositivo_fecha" already exists, skipping
+NOTICE:  relation "idx_evento_iot_estado_fecha" already exists, skipping
+CREATE INDEX
+COMMIT
+tabla evento_iot presente: 1 (la migracion se aplico dos veces seguidas sin error)

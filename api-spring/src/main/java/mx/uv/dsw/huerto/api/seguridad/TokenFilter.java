@@ -19,7 +19,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import mx.uv.dsw.huerto.api.error.ApiError;
 
 /**
- * Exige "Authorization: Bearer <token>" en /api/**, salvo la salud y el inicio de sesion.
+ * Exige "Authorization: Bearer <token>" en /api/**, salvo la salud, el inicio de sesion y la ingesta IoT por HTTP
+ * (POST /api/telemetria), que autentica al dispositivo con su propia clave en TelemetriaController.
  * Las peticiones OPTIONS (preflight de CORS) pasan sin token porque el navegador no lo envia en ellas.
  */
 @Component
@@ -40,6 +41,7 @@ public class TokenFilter extends OncePerRequestFilter {
         return !ruta.startsWith("/api/")
             || ruta.equals("/api/health")
             || ruta.equals("/api/auth/login")
+            || (ruta.equals("/api/telemetria") && "POST".equalsIgnoreCase(request.getMethod()))
             || "OPTIONS".equalsIgnoreCase(request.getMethod());
     }
 

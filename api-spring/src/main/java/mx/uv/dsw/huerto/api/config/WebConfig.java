@@ -33,7 +33,7 @@ public class WebConfig implements WebMvcConfigurer {
     public OpenAPI informacionApi() {
         return new OpenAPI().info(new Info()
             .title("PR09 Monitoreo de huerto - API REST")
-            .version("0.5.0")
+            .version("0.6.0")
             .description("Generado desde el codigo. El contrato de referencia es docs/p04/openapi.yaml."));
     }
 }

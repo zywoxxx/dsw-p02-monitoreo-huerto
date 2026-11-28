@@ -2,6 +2,7 @@ package mx.uv.dsw.huerto.api.salud;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -9,14 +10,18 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import mx.uv.dsw.huerto.api.telemetria.MqttSuscriptor;
+
 /** GET /api/health : 200 si la API conecta a PostgreSQL, 503 si no. Publica y sin credenciales. */
 @RestController
 public class HealthController {
 
     private final JdbcTemplate jdbc;
+    private final Optional<MqttSuscriptor> mqtt;
 
-    public HealthController(JdbcTemplate jdbc) {
+    public HealthController(JdbcTemplate jdbc, Optional<MqttSuscriptor> mqtt) {
         this.jdbc = jdbc;
+        this.mqtt = mqtt;
     }
 
     @GetMapping("/api/health")
@@ -30,6 +35,8 @@ public class HealthController {
             r.put("db", "UP");
             r.put("postgres", soloVersion(version));
             r.put("lecturas", lecturas);
+            // P06: el broker es opcional; su estado informa pero no baja la salud de la API
+            r.put("mqtt", mqtt.map(m -> m.isConectado() ? "UP" : "DOWN").orElse("DESHABILITADO"));
             return ResponseEntity.ok(r);
         } catch (Exception e) {
             r.put("status", "DOWN");

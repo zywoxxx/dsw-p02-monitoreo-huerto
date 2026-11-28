@@ -129,3 +129,69 @@ export interface ErrorApi {
   errores?: ErrorCampo[];
   instante?: string;
 }
+
+// P06: fuente IoT simulada y dashboard
+export type EstadoDispositivo = 'EN_LINEA' | 'SIN_SENAL' | 'DESCONECTADO' | 'SIN_DATOS' | 'INACTIVO';
+
+export interface Dispositivo {
+  sensorId: number;
+  codigo: string;
+  activo: boolean;
+  zona: string;
+  variable: string;
+  unidad: string;
+  umbralMinimo?: number;
+  umbralMaximo?: number;
+  estado: EstadoDispositivo;
+  ultimoValor?: number;
+  ultimoInstante?: string;
+  ultimoEvento?: string;
+  segundosSinSenal?: number;
+  ultimaAlerta?: Nivel;
+  eventosAceptados: number;
+  eventosRechazados: number;
+  alertasPendientes: number;
+}
+
+export type EstadoEvento = 'aceptado' | 'rechazado' | 'desconexion';
+
+export interface EventoIot {
+  id: number;
+  dispositivo: string;
+  sensorId?: number;
+  lecturaId?: number;
+  transporte: 'mqtt' | 'http' | 'sistema';
+  estado: EstadoEvento;
+  motivo?: string;
+  variable?: string;
+  unidad?: string;
+  valorRecibido?: string;
+  instanteDispositivo?: string;
+  recibidoEn: string;
+  alerta?: Nivel;
+}
+
+export interface PaginaEventos {
+  contenido: EventoIot[];
+  pagina: number;
+  tamano: number;
+  total: number;
+}
+
+export interface PuntoSerie {
+  lecturaId: number;
+  instante: string;
+  valor: number;
+  origen: 'manual' | 'simulado';
+  alerta?: Nivel;
+}
+
+export interface EstadoTelemetria {
+  intervaloSegundos: number;
+  plazoSinSenalSegundos: number;
+  ingestaHttp: 'HABILITADA' | 'DESHABILITADA';
+  mqtt: 'CONECTADO' | 'DESCONECTADO' | 'DESHABILITADO';
+  mqttUrl?: string;
+  mqttMensajes?: number;
+  mqttUltimoMensaje?: string;
+}

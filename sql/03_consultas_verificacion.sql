@@ -47,3 +47,14 @@ FROM anotacion n
 JOIN zona z ON z.id = n.zona_id
 ORDER BY n.creada_en DESC
 LIMIT 10;
+
+-- g) Fuente IoT (P06): ultimos eventos recibidos y resumen por dispositivo y estado
+SELECT e.id, e.dispositivo, e.transporte, e.estado, e.motivo, e.valor_recibido, e.instante_dispositivo, e.recibido_en, e.lectura_id
+FROM evento_iot e
+ORDER BY e.recibido_en DESC
+LIMIT 10;
+
+SELECT dispositivo, estado, count(*) AS eventos, max(recibido_en) AS ultimo
+FROM evento_iot
+GROUP BY dispositivo, estado
+ORDER BY dispositivo, estado;

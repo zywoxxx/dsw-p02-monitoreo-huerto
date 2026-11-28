@@ -48,6 +48,16 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "REGLA_DE_NEGOCIO", mensaje, null);
     }
 
+    /** 503 cuando una capacidad opcional no esta configurada (P06: ingesta HTTP sin IOT_CLAVE). */
+    public static ApiException noDisponible(String codigo, String mensaje) {
+        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, codigo, mensaje, null);
+    }
+
+    /** 429 cuando se excede el limite de intentos (P07: acceso). */
+    public static ApiException demasiadasPeticiones(String mensaje) {
+        return new ApiException(HttpStatus.TOO_MANY_REQUESTS, "DEMASIADAS_PETICIONES", mensaje, null);
+    }
+
     public HttpStatus getEstado() {
         return estado;
     }

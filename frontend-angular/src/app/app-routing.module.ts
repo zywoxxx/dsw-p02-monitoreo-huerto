@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { AccesoComponent } from './acceso/acceso.component';
 import { AlertasComponent } from './alertas/alertas.component';
 import { AnotacionesComponent } from './anotaciones/anotaciones.component';
+import { DashboardComponent } from './dashboard/dashboard.component';
 import { sesionGuard } from './core/sesion.guard';
 import { LecturasComponent } from './lecturas/lecturas.component';
 
@@ -12,6 +13,7 @@ const routes: Routes = [
   { path: 'lecturas', component: LecturasComponent, canActivate: [sesionGuard] },
   { path: 'alertas', component: AlertasComponent, canActivate: [sesionGuard] },
   { path: 'anotaciones', component: AnotacionesComponent, canActivate: [sesionGuard] },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [sesionGuard] },
   { path: '', pathMatch: 'full', redirectTo: 'lecturas' },
   { path: '**', redirectTo: 'lecturas' }
 ];

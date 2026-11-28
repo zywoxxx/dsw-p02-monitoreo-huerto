@@ -1,0 +1,26 @@
+prueba_broker_caido - 2026-11-27T21:28:11-06:00 - API en el puerto 8091 con MQTT_URL=tcp://localhost:1883
+
+== 1. Broker en marcha
+{"app":"huerto-api PR09 (P04 Spring Boot)","status":"UP","db":"UP","postgres":"PostgreSQL 16.15","lecturas":11,"mqtt":"UP"}
+
+== 2. docker stop dsw-p02-huerto-mqtt
+broker detenido
+salud:
+{"app":"huerto-api PR09 (P04 Spring Boot)","status":"UP","db":"UP","postgres":"PostgreSQL 16.15","lecturas":11,"mqtt":"DOWN"}
+estado de la fuente:
+{"intervaloSegundos":5,"plazoSinSenalSegundos":15,"ingestaHttp":"HABILITADA","mqtt":"DESCONECTADO","mqttUrl":"tcp://localhost:1883","mqttMensajes":0}
+la API sigue sirviendo (GET /api/sensores):
+200
+ultimos eventos del sistema:
+{"contenido":[{"id":125,"dispositivo":"broker","transporte":"sistema","estado":"desconexion","motivo":"conexion con el broker perdida; reconectando","recibidoEn":"2026-11-28T03:28:11.526734Z"}],"pagina":0,"tamano":3,"total":1}
+
+
+== 3. docker start dsw-p02-huerto-mqtt
+broker en marcha
+salud tras 10 s:
+{"app":"huerto-api PR09 (P04 Spring Boot)","status":"UP","db":"UP","postgres":"PostgreSQL 16.15","lecturas":11,"mqtt":"UP"}
+registro de la API (lineas MQTT):
+[           main] m.u.d.h.api.telemetria.MqttSuscriptor    : MQTT conectado a tcp://localhost:1883 como huerto-api
+[all: huerto-api] m.u.d.h.api.telemetria.MqttSuscriptor    : MQTT suscrito a huerto/telemetria/+ y huerto/estado/+ (primera conexion)
+[Rec: huerto-api] m.u.d.h.api.telemetria.MqttSuscriptor    : MQTT: conexion perdida (Se ha perdido la conexión); reconectando
+[all: huerto-api] m.u.d.h.api.telemetria.MqttSuscriptor    : MQTT suscrito a huerto/telemetria/+ y huerto/estado/+ (reconexion)

@@ -1,0 +1,42 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+ :: Spring Boot ::               (v2.7.18)
+
+2026-11-27 21:17:53.123  INFO 5596 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port(s): 8081 (http)
+2026-11-27 21:17:53.130  INFO 5596 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-11-27 21:17:53.131  INFO 5596 --- [           main] org.apache.catalina.core.StandardEngine  : Starting Servlet engine: [Apache Tomcat/9.0.83]
+2026-11-27 21:17:53.177  INFO 5596 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-11-27 21:17:53.177  INFO 5596 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 896 ms
+2026-11-27 21:17:53.180  WARN 5596 --- [           main] m.u.d.huerto.api.seguridad.TokenService  : JWT_SECRET no definido: se genero un secreto temporal; los tokens dejan de valer al reiniciar.
+2026-11-27 21:17:53.614  INFO 5596 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port(s): 8081 (http) with context path ''
+2026-11-27 21:17:53.897  INFO 5596 --- [nio-8081-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-11-27 21:17:53.897  INFO 5596 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-11-27 21:17:53.898  INFO 5596 --- [nio-8081-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+2026-11-27 21:17:53.911  INFO 5596 --- [nio-8081-exec-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-11-27 21:17:53.969  INFO 5596 --- [           main] m.u.d.h.api.telemetria.MqttSuscriptor    : MQTT conectado a tcp://localhost:1883 como huerto-api
+2026-11-27 21:17:53.971  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.MqttSuscriptor    : MQTT suscrito a huerto/telemetria/+ y huerto/estado/+ (primera conexion)
+2026-11-27 21:17:53.999  INFO 5596 --- [nio-8081-exec-1] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-11-27 21:17:57.486  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-I1-TEMP-01 (mqtt): instante en el futuro (2026-11-28T05:17:57Z)
+2026-11-27 21:17:59.479  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-A-TEMP-01 (mqtt): fuera del rango fisico [-10.00, 60.00] C
+2026-11-27 21:17:59.500  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-I1-HAIR-01 (mqtt): el valor tiene mas de 2 decimales (65.627)
+2026-11-27 21:18:01.483  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-X-FALSO-99 (mqtt): dispositivo no registrado
+2026-11-27 21:18:01.509  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-I1-LUZ-01 (mqtt): el valor tiene mas de 2 decimales (17735.662)
+2026-11-27 21:18:03.496  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-A-HSUE-01 (mqtt): fuera del rango fisico [0.00, 100.00] %
+2026-11-27 21:18:03.500  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-I1-TEMP-01 (mqtt): instante en el futuro (2026-11-28T05:18:03Z)
+2026-11-27 21:18:05.507  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-I1-TEMP-01 (mqtt): el valor no es numerico (error)
+2026-11-27 21:18:05.510  INFO 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-I1-HAIR-01 (mqtt): instante en el futuro (2026-11-28T05:18:05Z)
+2026-11-27 21:18:15.783  WARN 5596 --- [all: huerto-api] m.u.d.h.api.telemetria.IngestaService    : Desconexion de SEN-A-TEMP-01 (mqtt): ultima voluntad: {"dispositivo": "SEN-A-TEMP-01...
+2026-11-27 21:18:37.895  INFO 5596 --- [nio-8081-exec-1] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-A-TEMP-01 (http): fuera del rango fisico [-10.00, 60.00] C
+2026-11-27 21:18:38.467  INFO 5596 --- [nio-8081-exec-5] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-A-TEMP-01 (http): el valor no es numerico (error)
+2026-11-27 21:18:39.039  INFO 5596 --- [nio-8081-exec-3] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-A-TEMP-01 (http): el valor tiene mas de 2 decimales (24.375)
+2026-11-27 21:18:39.600  INFO 5596 --- [nio-8081-exec-4] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-A-TEMP-01 (http): instante en el futuro (2026-11-28T05:18:37Z)
+2026-11-27 21:18:40.145  INFO 5596 --- [nio-8081-exec-2] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-A-TEMP-01 (http): instante de hace mas de 24 horas (2026-11-26T03:18:37Z)
+2026-11-27 21:18:40.689  INFO 5596 --- [nio-8081-exec-6] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-X-FALSO-99 (http): dispositivo no registrado
+2026-11-27 21:18:41.235  INFO 5596 --- [nio-8081-exec-7] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-A-TEMP-01 (http): la unidad 'F' no es la del sensor (C)
+2026-11-27 21:18:41.832  INFO 5596 --- [nio-8081-exec-8] m.u.d.h.api.telemetria.IngestaService    : Telemetria rechazada de SEN-A-TEMP-01 (http): duplicado: ya se acepto un mensaje con ese instante
+2026-11-27 21:18:42.748  INFO 5596 --- [nio-8081-exec-7] o.springdoc.api.AbstractOpenApiResource  : Init duration for springdoc-openapi is: 193 ms

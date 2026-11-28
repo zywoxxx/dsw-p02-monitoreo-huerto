@@ -94,6 +94,29 @@ describe('Cliente Angular del PR09', () => {
     http.verify();
   });
 
+  it('GET /api/telemetria/serie manda sensorId, desde y limite (P06)', () => {
+    const api = TestBed.inject(ApiService);
+    const http = TestBed.inject(HttpTestingController);
+    api.serie(2, 15).subscribe();
+    const peticion = http.expectOne((r) => r.url === '/api/telemetria/serie');
+    expect(peticion.request.params.get('sensorId')).toBe('2');
+    expect(peticion.request.params.get('limite')).toBe('120');
+    expect(peticion.request.params.has('desde')).toBeTrue();
+    peticion.flush([]);
+    http.verify();
+  });
+
+  it('GET /api/telemetria/eventos omite el estado vacio y manda el tamano (P06)', () => {
+    const api = TestBed.inject(ApiService);
+    const http = TestBed.inject(HttpTestingController);
+    api.eventos({ estado: '', pagina: 0, tamano: 12 }).subscribe();
+    const peticion = http.expectOne((r) => r.url === '/api/telemetria/eventos');
+    expect(peticion.request.params.has('estado')).toBeFalse();
+    expect(peticion.request.params.get('tamano')).toBe('12');
+    peticion.flush({ contenido: [], pagina: 0, tamano: 12, total: 0 });
+    http.verify();
+  });
+
   it('traduce el error de la API al esquema del contrato', () => {
     const e = ApiService.comoError({ nada: true });
     expect(e.codigo).toBe('DESCONOCIDO');

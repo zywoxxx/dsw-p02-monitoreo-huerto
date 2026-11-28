@@ -43,6 +43,12 @@ public class SensorRepository {
         return r.stream().findFirst();
     }
 
+    /** P06: el dispositivo IoT se identifica por el codigo del sensor (SEN-A-TEMP-01). */
+    public Optional<Sensor> porCodigo(String codigo) {
+        List<Sensor> r = jdbc.query(BASE + "WHERE s.codigo = :codigo", new MapSqlParameterSource("codigo", codigo), SensorRepository::mapear);
+        return r.stream().findFirst();
+    }
+
     private static Sensor mapear(ResultSet rs, int fila) throws SQLException {
         Sensor s = new Sensor();
         s.setId(rs.getLong("id"));
