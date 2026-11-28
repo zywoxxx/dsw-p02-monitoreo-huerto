@@ -14,8 +14,15 @@ ROOT = Path(__file__).resolve().parent.parent
 ENTREGA = ROOT / "docs" / "entrega"
 IMG = ROOT / "docs" / "p07" / "evidencia" / "img"
 
+INTEGRANTES = (
+    "Alejandro Pacheco Luna (zs23020602)",
+    "Juan Pablo Kuri Ricardez (zs23004690)",
+    "Ariadna Trejo Alvarez",
+    "Pedro Garcia Padilla (zs23004733)",
+)
+
 base.TXT = ROOT / "docs" / "p07" / "evidencia" / "txt"
-base.FECHA = "Orizaba, Ver., 27 de noviembre de 2026"
+base.FECHA = "Region Orizaba-Cordoba, Orizaba, Ver., 27 de noviembre de 2026"
 
 
 def revision(filtro):
@@ -26,7 +33,7 @@ def equipo():
     d = Doc("DSW-19559 · P07 · Equipo DSW-E01 · PR09 Monitoreo de huerto o ambiente")
     d.portada("P07. Seguridad básica, pruebas y despliegue",
               "Sexto incremento del proyecto PR09",
-              ("Alejandro Pacheco Luna", "Juan Pablo Kuri Ricardez", "Ariadna Trejo Álvarez", "Pedro García Padilla"))
+              INTEGRANTES)
 
     d.h("Contenido")
     for linea in ("1. Qué entregamos", "2. De dónde partimos", "3. Lista de comprobación de seguridad (OWASP Top 10)",
@@ -192,11 +199,11 @@ def equipo():
 
 def individual():
     d = Doc("DSW-19559 · P07 · Evidencia individual · Alejandro Pacheco Luna")
-    d.portada("P07. Evidencia individual de contribución", "Sexto incremento del proyecto PR09", ("Alejandro Pacheco Luna (zywoxxx)",))
+    d.portada("P07. Evidencia individual de contribución", "Sexto incremento del proyecto PR09", ("Alejandro Pacheco Luna (zs23020602, zywoxxx)",))
 
     d.h("1. Datos")
     d.tabla(["", ""], [
-        ("Estudiante", "Alejandro Pacheco Luna"), ("Cuenta de GitHub", "zywoxxx"), ("Equipo", "DSW-E01"),
+        ("Estudiante", "Alejandro Pacheco Luna"), ("Matrícula", "zs23020602"), ("Cuenta de GitHub", "zywoxxx"), ("Equipo", "DSW-E01"),
         ("Proyecto", "PR09 - Monitoreo de huerto o ambiente"),
         ("Actividad", "P07 - Seguridad básica, pruebas y despliegue (rúbrica R07, evidencia individual)"),
         ("Responsabilidad en el acta", "Evidencia y documentación"),
@@ -250,6 +257,48 @@ def individual():
     d.guardar(ENTREGA / "P07_PACHECO_ALEJANDRO.docx")
 
 
+def individual_ariadna():
+    """Borrador para Ariadna: datos del acta y del repositorio; lo que hizo lo escribe ella (marcado con [completar])."""
+    d = Doc("DSW-19559 · P07 · Evidencia individual · Ariadna Trejo Alvarez")
+    d.portada("P07. Evidencia individual de contribución", "Sexto incremento del proyecto PR09", ("Ariadna Trejo Alvarez",))
+
+    d.h("1. Datos")
+    d.tabla(["", ""], [
+        ("Estudiante", "Ariadna Trejo Alvarez"), ("Matrícula", "[completar]"), ("Cuenta de GitHub", "ariadna-19"), ("Equipo", "DSW-E01"),
+        ("Proyecto", "PR09 - Monitoreo de huerto o ambiente"),
+        ("Actividad", "P07 - Seguridad básica, pruebas y despliegue (rúbrica R07, evidencia individual)"),
+        ("Responsabilidad en el acta", "Evidencia y documentación"),
+        ("Repositorio", "github.com/zywoxxx/dsw-p02-monitoreo-huerto"),
+    ], anchos=[5, 11.5])
+
+    d.h("2. Qué hice en P07")
+    d.p("Mi parte en el acta de constitución es evidencia y documentación, junto con Alejandro Pacheco Luna. En P07 el "
+        "equipo revisó la seguridad del sistema con la lista OWASP Top 10, corrigió siete hallazgos, formalizó las pruebas y "
+        "escribió la guía de despliegue (docs/p07/). Lo que hice yo en concreto:")
+    d.tabla(["Aportación", "Dónde se ve"], [
+        ("[completar: por ejemplo, revisión de la lista OWASP contra el código, o lectura y corrección de la guía de despliegue]", "[completar: archivo, sección o commit]"),
+        ("[completar]", "[completar]"),
+        ("[completar]", "[completar]"),
+    ], anchos=[9.5, 7])
+
+    d.h("3. Una decisión técnica que defiendo")
+    d.p("[completar: una decisión de P07 que puedas explicar con tus palabras. Las del equipo están en la sección 4 de "
+        "P07_EQUIPO_01 (H1 a H7) y en docs/p07/lista-owasp.md; por ejemplo, por qué el límite de intentos de acceso vive en "
+        "el controlador y no en nginx, o por qué se rechazan los datos anómalos en lugar de corregirlos.]")
+
+    d.h("4. Un defecto que encontré o revisé")
+    d.p("[completar: un fallo de la tabla de defectos de docs/p07/pruebas.md que hayas reproducido o revisado, con el "
+        "comando y lo que salió.]")
+
+    d.h("5. Lo que no hice o queda pendiente")
+    d.vinetas([
+        "[completar]",
+        "Este registro es solo mío; los demás integrantes escriben el suyo.",
+    ])
+    d.guardar(ENTREGA / "P07_TREJO_ARIADNA.docx")
+
+
 if __name__ == "__main__":
     equipo()
     individual()
+    individual_ariadna()
