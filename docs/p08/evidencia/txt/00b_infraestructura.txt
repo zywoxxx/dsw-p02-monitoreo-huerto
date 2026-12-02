@@ -1,0 +1,4 @@
+ Container dsw-p02-huerto-mqtt Running 
+ Container dsw-p02-huerto-db Running 
+dsw-p02-huerto-mqtt Up 3 minutes (healthy)
+dsw-p02-huerto-db Up 3 minutes (healthy)

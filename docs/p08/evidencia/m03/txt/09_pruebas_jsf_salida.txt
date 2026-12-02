@@ -1,0 +1,57 @@
+[08:07:36] Inicio de pruebas P03 contra http://localhost:8080/web2
+[08:07:36] Version de PostgreSQL: PostgreSQL 16.15 (Debian 16.15-1.pgdg13+
+[08:07:36] Conteos iniciales lectura/alerta/anotacion: (2, 0, 1)
+[08:07:41] captura 01_acceso.png
+[08:07:41] VERIFICADO: 1 Arranque JSF: index -> login.xhtml con recursos PrimeFaces
+[08:07:41] captura 02_acceso_directo_sin_sesion.png
+[08:07:41] VERIFICADO: 11a Acceso directo a /app sin sesion redirige al acceso -> http://localhost:8080/web2/login.xhtml?expirada=1
+[08:07:41] captura 03_acceso_credenciales_incorrectas.png
+[08:07:41] VERIFICADO: 11b Credenciales incorrectas se rechazan con mensaje
+[08:07:42] captura 04_lecturas_inicial_observador.png
+[08:07:42] VERIFICADO: 11c Sesion valida: cabecera con usuario y rol; catalogo e historial cargados -> sensores=5 lecturas=2
+[08:07:43] captura 05_ajax_info_sensor.png
+[08:07:43] VERIFICADO: 1b AJAX parcial: info del sensor (unidad, rango fisico, umbral) sin recargar ->  Temperatura ambiente en Cama A · unidad C · rango fisico [-10.00, 60.00] · umbr
+[08:07:44] captura 06_lectura_valida_25_5.png
+[08:07:44] VERIFICADO: 2 Lectura valida 25.5: mensaje, fila nueva con procedencia manual, formulario limpio, +1 en lectura -> conteos (2, 0, 1)->(3, 0, 1)
+[08:07:44] VERIFICADO: 15 Recargar la pagina despues de guardar no reenvia el formulario -> conteos (3, 0, 1)
+[08:07:46] captura 07_lectura_38_alerta_alta.png
+[08:07:46] VERIFICADO: 3a Lectura 38: valida, genera alerta ALTA (+1 lectura, +1 alerta) -> (3, 0, 1)->(4, 1, 1)
+[08:07:48] captura 08_lectura_10_alerta_baja.png
+[08:07:48] VERIFICADO: 3b Lectura 10: valida, genera alerta BAJA -> (4, 1, 1)->(5, 2, 1)
+[08:07:50] captura 09_limites_15_y_32_sin_alerta.png
+[08:07:50] VERIFICADO: 4 Valores exactamente en el umbral (15 y 32): validos y sin alerta -> (5, 2, 1)->(7, 2, 1)
+[08:07:52] captura 10_valor_vacio.png
+[08:07:52] VERIFICADO: 5a Valor vacio: rechazado con mensaje y sin cambios en la base
+[08:07:53] captura 11_valor_no_numerico_conserva_entrada.png
+[08:07:53] VERIFICADO: 5b Entrada no numerica: rechazada, sin cambios y se conserva lo capturado -> conserva=True
+[08:07:54] captura 12_valor_150_rango_fisico.png
+[08:07:54] VERIFICADO: 6 Valor fisicamente imposible (150 C): rechazado sin tocar PostgreSQL
+[08:07:56] captura 13_valor_24_555_decimales.png
+[08:07:56] VERIFICADO: 7 Tres decimales (24.555): rechazado, no se redondea a 24.56
+[08:07:56] captura 14_sin_sensor.png
+[08:07:56] VERIFICADO: 8 Sin sensor seleccionado: rechazado (sensor inexistente/inactivo solo por prueba unitaria)
+[08:07:57] captura 15_filtro_zona_invernadero.png
+[08:07:57] VERIFICADO: 10 Filtro por zona reduce el historial y el paginador esta presente -> total=7 filtradas=0
+[08:07:59] captura 16_orden_por_valor.png
+[08:07:59] captura 17_alertas.png
+[08:07:59] VERIFICADO: 3c Vista de alertas muestra ALTA y BAJA generadas
+[08:08:01] captura 18_anotacion_valida_observador.png
+[08:08:01] VERIFICADO: 9a Anotacion valida firmada con el rol de la sesion (OBSERVADOR)
+[08:08:01] captura 19_anotacion_corta.png
+[08:08:01] VERIFICADO: 9b Anotacion demasiado corta rechazada
+[08:08:03] VERIFICADO: 9c Texto de 301: PrimeFaces lo recorta a 300 en el cliente (persistido=300); la regla >300 del servidor se prueba con JUnit -> longitud persistida=300
+[08:08:03] captura 20_anotacion_lectura_inexistente.png
+[08:08:03] VERIFICADO: 9d Anotacion ligada a lectura inexistente rechazada
+[08:08:03] captura 21_sesion_cerrada.png
+[08:08:03] VERIFICADO: 11d Cerrar sesion invalida la sesion; /app vuelve a pedir acceso
+[08:08:04] captura 22_sesion_expirada_en_ajax.png
+[08:08:04] VERIFICADO: 11e Sesion expirada durante un POST AJAX: redirige al acceso y no guarda -> http://localhost:8080/web2/login.xhtml?expirada=1
+[08:08:05] captura 23_coordinacion_sin_formulario.png
+[08:08:05] captura 24_coordinacion_anota.png
+[08:08:05] VERIFICADO: 12 Rol COORDINACION: sin formulario de lecturas (aviso) pero anota con su rol
+[08:08:07] captura 25_transaccion_revertida.png
+[08:08:07] VERIFICADO: 14 Fallo al insertar la alerta revierte la lectura (sin inserciones parciales) -> (7, 2, 4)->(7, 2, 4)
+[08:08:08] captura 26_base_no_disponible.png
+[08:08:08] VERIFICADO: 13 Base de datos no disponible: mensaje claro y formulario oculto; se recupera al volver
+[08:08:12] Conteos finales lectura/alerta/anotacion: (7, 2, 4)
+[08:08:12] Fallos: 0

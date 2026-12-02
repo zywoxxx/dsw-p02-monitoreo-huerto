@@ -1,0 +1,2 @@
+Preparing worktree (detached HEAD 832f377)
+HEAD is now at 832f377 README: enlace directo al documento de entrega

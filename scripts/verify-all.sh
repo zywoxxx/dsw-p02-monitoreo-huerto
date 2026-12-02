@@ -95,7 +95,8 @@ fi
 # ----------------------------------------------------------------------------------------------------
 paso "3. M03 - Web 2.0 (JSF/PrimeFaces, web2.war en Tomcat 9)"
 mkdir -p "$EVID/m03/txt" "$EVID/m03/img"
-EVID_OVERRIDE="$EVID/m03/txt" IMG_DIR="$EVID/m03/img" CATALINA_HOME="${CATALINA_HOME:-}" PSQL_CMD="$PSQL_CMD" \
+EVID_M03="$EVID/m03/txt"; IMG_M03="$EVID/m03/img"
+EVID_OVERRIDE="$EVID_M03" IMG_DIR="$IMG_M03" CATALINA_HOME="${CATALINA_HOME:-}" PSQL_CMD="$PSQL_CMD" \
   bash ./scripts/verify-module.sh M03 > "$TXT/02_m03.log" 2>&1
 modulo_resultado "M03 (web2.war)" "$TXT/02_m03.log" "m03/"
 if [ -n "${CATALINA_HOME:-}" ]; then
@@ -105,13 +106,16 @@ fi
 
 # ----------------------------------------------------------------------------------------------------
 paso "4. M05 - Web 3.0 (Angular + API Spring Boot + PostgreSQL)"
-MODULO=M05 EVID="$EVID/m05/txt" IMG="$EVID/m05/img" PSQL_CMD="$PSQL_CMD" bash ./scripts/verify-m04.sh > "$TXT/03_m05.log" 2>&1
+# (variables intermedias: en una asignacion de prefijo bash ya ve el EVID reasignado)
+EVID_M05="$EVID/m05/txt"; IMG_M05="$EVID/m05/img"
+MODULO=M05 EVID="$EVID_M05" IMG="$IMG_M05" PSQL_CMD="$PSQL_CMD" bash ./scripts/verify-m04.sh > "$TXT/03_m05.log" 2>&1
 modulo_resultado "M05 (contrato, navegador, JUnit, Karma)" "$TXT/03_m05.log" "m05/"
 ./scripts/cleanup.sh > /dev/null 2>&1 || true
 
 # ----------------------------------------------------------------------------------------------------
 paso "5. P07 - Web 4.0 (MQTT, simulador, dashboard) + lista de seguridad"
-MODULO=P07 EVID="$EVID/p07/txt" IMG="$EVID/p07/img" PSQL_CMD="$PSQL_CMD" bash ./scripts/verify-m04.sh > "$TXT/04_p07.log" 2>&1
+EVID_P07="$EVID/p07/txt"; IMG_P07="$EVID/p07/img"
+MODULO=P07 EVID="$EVID_P07" IMG="$IMG_P07" PSQL_CMD="$PSQL_CMD" bash ./scripts/verify-m04.sh > "$TXT/04_p07.log" 2>&1
 modulo_resultado "P07 (telemetria, seguridad)" "$TXT/04_p07.log" "p07/"
 ./scripts/cleanup.sh > /dev/null 2>&1 || true
 
@@ -130,19 +134,12 @@ else
     tail -5 "$TXT/06_pila_docker_salida.txt"; falla "Pila Docker (ver 06_pila_docker_salida.txt)"
   fi
 
-  echo "-- Recuperacion: base detenida -> la API responde 503 por nginx -> base arriba -> 200"
-  {
-    echo "prueba de recuperacion - $(date -Iseconds)"
-    echo "== 1. salud con todo arriba"; curl -s -i http://localhost/api/health | head -1; curl -s http://localhost/api/health; echo
-    docker stop dsw-p02-huerto-db >/dev/null; sleep 6
-    echo "== 2. base detenida (docker stop dsw-p02-huerto-db)"; curl -s -i http://localhost/api/health | head -1; curl -s http://localhost/api/health; echo
-    echo "== 2b. registrar una lectura con la base detenida"; curl -s -o /dev/null -w 'POST /api/lecturas -> %{http_code}\n' -X POST -H 'Content-Type: application/json' -d '{"sensorId":1,"valor":25.5}' http://localhost/api/lecturas
-    docker start dsw-p02-huerto-db >/dev/null
-    for i in $(seq 1 30); do [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/api/health)" = "200" ] && break; sleep 2; done
-    echo "== 3. base de nuevo arriba (docker start) tras $((i*2)) s"; curl -s -i http://localhost/api/health | head -1; curl -s http://localhost/api/health; echo
-  } | tee "$TXT/07_recuperacion.txt"
-  grep -q "503" "$TXT/07_recuperacion.txt" && grep -c "HTTP/1.1 200" "$TXT/07_recuperacion.txt" | grep -q "2" \
-    && ok "Recuperacion: 503 con la base detenida y 200 al volver, sin reiniciar la API" || falla "Recuperacion (ver 07_recuperacion.txt)"
+  echo "-- Recuperacion: base detenida -> la API responde 503 por nginx (salud y POST con token) -> base arriba -> 200"
+  if bash ./scripts/prueba_recuperacion.sh "$TXT/07_recuperacion.txt" > "$TXT/07_recuperacion_salida.txt" 2>&1; then
+    ok "Recuperacion: 503 con la base detenida (salud y POST), 200 al volver, sin reiniciar la API"
+  else
+    tail -5 "$TXT/07_recuperacion_salida.txt"; falla "Recuperacion (ver 07_recuperacion.txt)"
+  fi
   $COMPOSE stop api web simulador > /dev/null 2>&1
 fi
 

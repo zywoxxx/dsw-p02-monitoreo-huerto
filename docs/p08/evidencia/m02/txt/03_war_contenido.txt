@@ -1,0 +1,52 @@
+Archive:  target/web1.war
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+       81  2026-12-02 08:07   META-INF/MANIFEST.MF
+        0  2026-12-02 08:07   META-INF/
+        0  2026-12-02 08:07   css/
+        0  2026-12-02 08:07   WEB-INF/
+        0  2026-12-02 08:07   WEB-INF/classes/
+        0  2026-12-02 08:07   WEB-INF/classes/mx/
+        0  2026-12-02 08:07   WEB-INF/classes/mx/uv/
+        0  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/
+        0  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/
+        0  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/config/
+        0  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/model/
+        0  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/repository/
+        0  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/service/
+        0  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/web/
+        0  2026-12-02 08:07   WEB-INF/lib/
+        0  2026-12-02 08:07   WEB-INF/views/
+     3413  2026-12-02 08:06   css/estilos.css
+      223  2026-12-02 08:06   index.jsp
+     2751  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/config/AppContextListener.class
+     1981  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/config/DbConfig.class
+     2871  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/model/Alerta.class
+     2264  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/model/Anotacion.class
+     3207  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/model/Lectura.class
+     3541  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/model/Sensor.class
+     1120  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/model/Zona.class
+     6444  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/repository/AnotacionRepository.class
+     7236  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/repository/LecturaRepository.class
+     5006  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/repository/SensorRepository.class
+     3344  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/service/AnotacionValidator.class
+      781  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/service/LecturaService$Resultado.class
+     4183  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/service/LecturaService.class
+     5126  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/service/LecturaValidator.class
+     1021  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/service/ValidacionException.class
+     2386  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/web/AlertaServlet.class
+     5379  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/web/AnotacionServlet.class
+     4230  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/web/HealthServlet.class
+     5788  2026-12-02 08:07   WEB-INF/classes/mx/uv/dsw/huerto/web/LecturaServlet.class
+   230830  2026-09-09 10:12   WEB-INF/lib/checker-qual-3.42.0.jar
+   414240  2026-09-11 17:39   WEB-INF/lib/jstl-1.2.jar
+  1089136  2026-09-09 10:12   WEB-INF/lib/postgresql-42.7.2.jar
+     2763  2026-12-02 08:06   WEB-INF/views/alertas.jsp
+     5246  2026-12-02 08:06   WEB-INF/views/anotaciones.jsp
+     1498  2026-12-02 08:06   WEB-INF/views/error.jsp
+     6352  2026-12-02 08:06   WEB-INF/views/lecturas.jsp
+      908  2026-12-02 08:06   WEB-INF/web.xml
+     2731  2026-12-02 08:06   META-INF/maven/mx.uv.dsw/web1/pom.xml
+       51  2026-12-02 08:07   META-INF/maven/mx.uv.dsw/web1/pom.properties
+---------                     -------
+  1826131                     47 files

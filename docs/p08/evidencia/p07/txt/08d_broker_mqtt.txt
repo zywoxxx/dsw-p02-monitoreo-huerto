@@ -1,0 +1,6 @@
+ Container dsw-p02-huerto-db Running 
+ Container dsw-p02-huerto-mqtt Running 
+contenedor dsw-p02-huerto-mqtt: running (healthy), imagen eclipse-mosquitto:2.0
+Connection error: Connection Refused: not authorised.
+Error: The connection was refused.
+publicacion anonima rechazada por el broker (esperado)

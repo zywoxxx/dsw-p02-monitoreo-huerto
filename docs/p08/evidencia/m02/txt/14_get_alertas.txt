@@ -1,0 +1,71 @@
+HTTP/1.1 200 
+Set-Cookie: JSESSIONID=088D8B9525B694C700FC3C246F5D649C; Path=/web1; HttpOnly
+Content-Type: text/html;charset=UTF-8
+Content-Length: 2043
+Date: Wed, 02 Dec 2026 14:07:13 GMT
+
+
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alertas | PR09 Monitoreo de huerto</title>
+  <link rel="stylesheet" href="/web1/css/estilos.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="contenedor">
+    <h1>PR09 &middot; Monitoreo de huerto o ambiente</h1>
+    <p class="subtitulo">Incremento P02 &middot; JSP / Servlet 4.0 &middot; Tomcat 9 &middot; PostgreSQL 16</p>
+    <nav>
+      <a href="/web1/lecturas">Lecturas</a>
+      <a class="activo" href="/web1/alertas">Alertas</a>
+      <a href="/web1/anotaciones">Zonas y anotaciones</a>
+      <a href="/web1/health">Salud (JSON)</a>
+    </nav>
+  </div>
+</header>
+
+<main class="contenedor">
+  <section class="tarjeta">
+    <h2>Alertas generadas (RF06)</h2>
+    <p class="ayuda">Cada alerta nace de una lectura cuyo valor quedo fuera del umbral operativo del sensor (RF04).</p>
+    
+      
+      
+        <div class="tabla-scroll">
+          <table id="tabla-alertas">
+            <thead>
+              <tr><th>#</th><th>Lectura</th><th>Sensor</th><th>Zona</th><th>Valor</th>
+                  <th>Nivel</th><th>Mensaje</th><th>Atendida</th><th>Creada</th></tr>
+            </thead>
+            <tbody>
+              
+                <tr class="fila-alerta">
+                  <td>242</td>
+                  <td>#4501</td>
+                  <td><code>SEN-A-TEMP-01</code></td>
+                  <td>Cama A</td>
+                  <td class="num">38.00 C</td>
+                  <td><span class="etiqueta etiqueta-ALTA">ALTA</span></td>
+                  <td>Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.</td>
+                  <td>No</td>
+                  <td>2026-12-02 14:07:13</td>
+                </tr>
+              
+            </tbody>
+          </table>
+        </div>
+      
+    
+  </section>
+</main>
+
+<footer class="pie contenedor">
+  Desarrollo de Sistemas Web &middot; DSW-19559 &middot; Datos ficticios de laboratorio.
+</footer>
+</body>
+</html>

@@ -1,0 +1,446 @@
+pruebas_api.py - 2026-12-02T08:12:02 - http://localhost:8081
+Contrato: docs/p04/openapi.yaml (OpenAPI 3.0.3, version 0.6.0)
+
+[01] GET /api/health sin token
+  > GET /api/health
+  < 200 {"app":"huerto-api PR09 (P04 Spring Boot)","status":"UP","db":"UP","postgres":"PostgreSQL 16.15","lecturas":25,"mqtt":"UP"}
+  = VERIFICADO
+
+[02] POST /api/auth/login con credenciales correctas (observador)
+  > POST /api/auth/login  {"usuario": "observador", "contrasena": "<oculta>"}
+  < 200 {"token": "eyJhbGciOiJI...(recortado)", "tipo": "Bearer", "usuario": "observador", "rol": "OBSERVADOR", "expiraEn": "2026-12-02T08:42:02.5459742-06:00"}
+  = VERIFICADO
+
+[03] POST /api/auth/login con contrasena incorrecta
+  > POST /api/auth/login  {"usuario": "observador", "contrasena": "<oculta>"}
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Usuario o contrasena incorrectos.","instante":"2026-12-02T08:12:02.5833784-06:00"}
+  = VERIFICADO
+
+[04] POST /api/auth/login sin contrasena
+  > POST /api/auth/login  {"usuario": "observador"}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"contrasena","mensaje":"La contrasena es obligatoria."}],"instante":"2026-12-02T08:12:02.6083507-06:00"}
+  = VERIFICADO
+
+[05] GET /api/sensores sin token
+  > GET /api/sensores
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Falta el token, es invalido o ya caduco. Inicia sesion de nuevo.","instante":"2026-12-02T08:12:02.6244573-06:00"}
+  = VERIFICADO
+
+[06] GET /api/sensores con un token alterado
+  > GET /api/sensores  [Bearer ...]
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Falta el token, es invalido o ya caduco. Inicia sesion de nuevo.","instante":"2026-12-02T08:12:02.6346882-06:00"}
+  = VERIFICADO
+
+[07] GET /api/sensores con token
+  > GET /api/sensores  [Bearer ...]
+  < 200 [{"id":3,"codigo":"SEN-A-HSUE-01","activo":true,"zonaId":1,"zona":"Cama A","variable":"Humedad de suelo","unidad":"%","rangoFisicoMinimo":0.00,"rangoFisicoMaximo":100.00,"umbralMinimo":40.00,"umbralMaximo":80.00},{"id":2,"codigo":"SEN-A-TEMP-01","activo":true,"zonaId":1,"zona":"Cama A","variable":"Temperatura ambiente","unidad":"C","rangoFisicoMinimo":-10.00,"rangoFisicoMaximo":60.00,"umbralMinimo":15.00,"umbralMaximo":32.00},{"id":4,"codigo":"SEN-I1-HAIR-01","activo":true,"zonaId":2,"zona":"Invernadero 1","variable":"Humedad relativa","unidad":"%","rangoFisicoMinimo":0.00,"rangoFisicoMaximo": ...(recortado)
+  = VERIFICADO
+
+[08] GET /api/sensores?zonaId=abc
+  > GET /api/sensores?zonaId=abc  [Bearer ...]
+  < 400 {"codigo":"VALIDACION","mensaje":"Parametro de consulta invalido o faltante.","instante":"2026-12-02T08:12:02.6817858-06:00"}
+  = VERIFICADO
+
+[09] GET /api/lecturas?tamano=3
+  > GET /api/lecturas?tamano=3  [Bearer ...]
+  < 200 {"contenido":[{"id":4539,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":23.53,"unidad":"C","origen":"simulado","observacion":"[iot] mqtt SEN-A-TEMP-01","registradoEn":"2026-12-02T14:11:46Z"},{"id":4538,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":23.69,"unidad":"C","origen":"simulado","observacion":"[iot] mqtt SEN-A-TEMP-01","registradoEn":"2026-12-02T14:11:44Z"},{"id":4537,"sensorId":5,"sensorCodigo":"SEN-I1-LUZ-01","variable":"Luminosidad","zona":"Invernadero 1","valor":16386.95,"u ...(recortado)
+  = VERIFICADO
+
+[10] GET /api/lecturas?origen=simulado
+  > GET /api/lecturas?origen=simulado&tamano=100  [Bearer ...]
+  < 200 {"contenido":[{"id":4539,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":23.53,"unidad":"C","origen":"simulado","observacion":"[iot] mqtt SEN-A-TEMP-01","registradoEn":"2026-12-02T14:11:46Z"},{"id":4538,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":23.69,"unidad":"C","origen":"simulado","observacion":"[iot] mqtt SEN-A-TEMP-01","registradoEn":"2026-12-02T14:11:44Z"},{"id":4537,"sensorId":5,"sensorCodigo":"SEN-I1-LUZ-01","variable":"Luminosidad","zona":"Invernadero 1","valor":16386.95,"u ...(recortado)
+  = VERIFICADO
+
+[11] GET /api/lecturas?origen=inventado
+  > GET /api/lecturas?origen=inventado  [Bearer ...]
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"origen","mensaje":"origen debe ser manual o simulado."}],"instante":"2026-12-02T08:12:02.8762793-06:00"}
+  = VERIFICADO
+
+[12] POST /api/lecturas valor 25.5 (dentro del umbral)
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 25.5, "observacion": "[prueba] P05 lectura valida"}
+  < 201 {"id":4540,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":25.50,"unidad":"C","origen":"manual","observacion":"[prueba] P05 lectura valida","registradoEn":"2026-12-02T14:12:03.191444Z"}
+  = VERIFICADO
+
+[13] GET /api/lecturas/4540
+  > GET /api/lecturas/4540  [Bearer ...]
+  < 200 {"id":4540,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":25.50,"unidad":"C","origen":"manual","observacion":"[prueba] P05 lectura valida","registradoEn":"2026-12-02T14:12:03.191444Z"}
+  = VERIFICADO
+
+[14] POST /api/lecturas valor 38 (sobre el umbral)
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 38, "observacion": "[prueba] P05 alerta alta"}
+  < 201 {"id":4541,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":38.00,"unidad":"C","origen":"manual","observacion":"[prueba] P05 alerta alta","registradoEn":"2026-12-02T14:12:03.869762Z","alerta":{"nivel":"ALTA","mensaje":"Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C."}}
+  = VERIFICADO
+
+[15] POST /api/lecturas valor 10 (bajo el umbral)
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 10, "observacion": "[prueba] P05 alerta baja"}
+  < 201 {"id":4542,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":10.00,"unidad":"C","origen":"manual","observacion":"[prueba] P05 alerta baja","registradoEn":"2026-12-02T14:12:04.411212Z","alerta":{"nivel":"BAJA","mensaje":"Temperatura ambiente en Cama A: 10 C por debajo del minimo 15.00 C."}}
+  = VERIFICADO
+
+[16] POST /api/lecturas valores 15 y 32 (limites del umbral)
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 15, "observacion": "[prueba] P05 limite inferior"}
+  < 201 {"id":4543,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":15.00,"unidad":"C","origen":"manual","observacion":"[prueba] P05 limite inferior","registradoEn":"2026-12-02T14:12:04.744971Z"}
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 32, "observacion": "[prueba] P05 limite superior"}
+  < 201 {"id":4544,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":32.00,"unidad":"C","origen":"manual","observacion":"[prueba] P05 limite superior","registradoEn":"2026-12-02T14:12:04.821382Z"}
+  = VERIFICADO
+
+[17] POST /api/lecturas valor no numerico "abc"
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": "abc"}
+  < 400 {"codigo":"VALIDACION","mensaje":"El cuerpo de la peticion no es un JSON valido o algun campo no tiene el tipo esperado.","errores":[{"campo":"cuerpo","mensaje":"Revisa que cada campo tenga el tipo del contrato: numeros como 'valor', enteros como 'sensorId', booleanos como 'atendida'."}],"instante":"2026-12-02T08:12:05.2857881-06:00"}
+  = VERIFICADO
+
+[18] POST /api/lecturas valor con tres decimales 24.555
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 24.555}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"valor","mensaje":"El valor admite como maximo 2 decimales; no se redondea."}],"instante":"2026-12-02T08:12:05.8358719-06:00"}
+  = VERIFICADO
+
+[19] POST /api/lecturas sin valor
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"valor","mensaje":"El valor de la lectura es obligatorio."}],"instante":"2026-12-02T08:12:06.4388353-06:00"}
+  = VERIFICADO
+
+[20] POST /api/lecturas sin sensor
+  > POST /api/lecturas  [Bearer ...]  {"valor": 25}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"sensorId","mensaje":"Debe indicar el sensor."}],"instante":"2026-12-02T08:12:07.0430926-06:00"}
+  = VERIFICADO
+
+[21] POST /api/lecturas JSON mal formado
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 
+  < 400 {"codigo":"VALIDACION","mensaje":"El cuerpo de la peticion no es un JSON valido o algun campo no tiene el tipo esperado.","errores":[{"campo":"cuerpo","mensaje":"Revisa que cada campo tenga el tipo del contrato: numeros como 'valor', enteros como 'sensorId', booleanos como 'atendida'."}],"instante":"2026-12-02T08:12:07.5934634-06:00"}
+  = VERIFICADO
+
+[22] POST /api/lecturas observacion de 201 caracteres
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 25, "observacion": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"observacion","mensaje":"La observacion no puede exceder 200 caracteres."}],"instante":"2026-12-02T08:12:08.2028538-06:00"}
+  = VERIFICADO
+
+[23] POST /api/lecturas valor 150, fuera del rango fisico
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 150}
+  < 422 {"codigo":"REGLA_DE_NEGOCIO","mensaje":"El valor 150 C esta fuera del rango fisico de Temperatura ambiente [-10.00, 60.00].","instante":"2026-12-02T08:12:08.7522295-06:00"}
+  = VERIFICADO
+
+[24] POST /api/lecturas sensor 999, no existe
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 999, "valor": 25}
+  < 404 {"codigo":"NO_ENCONTRADO","mensaje":"El sensor 999 no existe.","instante":"2026-12-02T08:12:12.1981836-06:00"}
+  = VERIFICADO
+
+[25] POST /api/lecturas sobre un sensor inactivo
+  (el sensor 5 se desactiva solo durante este caso)
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 5, "valor": 5000}
+  < 409 {"codigo":"CONFLICTO","mensaje":"El sensor SEN-I1-LUZ-01 esta inactivo; no admite lecturas.","instante":"2026-12-02T08:12:12.9192683-06:00"}
+  = VERIFICADO
+
+[26] POST /api/lecturas sin token
+  > POST /api/lecturas  {"sensorId": 2, "valor": 25}
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Falta el token, es invalido o ya caduco. Inicia sesion de nuevo.","instante":"2026-12-02T08:12:13.4522643-06:00"}
+  = VERIFICADO
+
+[27] POST /api/lecturas con el rol COORDINACION
+  > POST /api/auth/login  {"usuario": "coordinacion", "contrasena": "<oculta>"}
+  < 200 {"token": "eyJhbGciOiJI...(recortado)", "tipo": "Bearer", "usuario": "coordinacion", "rol": "COORDINACION", "expiraEn": "2026-12-02T08:42:13.608176-06:00"}
+  > POST /api/lecturas  [Bearer ...]  {"sensorId": 2, "valor": 25}
+  < 403 {"codigo":"ROL_SIN_PERMISO","mensaje":"El rol COORDINACION no tiene permiso para esta operacion.","instante":"2026-12-02T08:12:13.7768022-06:00"}
+  > GET /api/lecturas?tamano=1  [Bearer ...]
+  < 200 {"contenido":[{"id":4544,"sensorId":2,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zona":"Cama A","valor":32.00,"unidad":"C","origen":"manual","observacion":"[prueba] P05 limite superior","registradoEn":"2026-12-02T14:12:04.821382Z"}],"pagina":0,"tamano":1,"total":30}
+  = VERIFICADO
+
+[28] GET /api/lecturas/999999
+  > GET /api/lecturas/999999  [Bearer ...]
+  < 404 {"codigo":"NO_ENCONTRADO","mensaje":"La lectura 999999 no existe.","instante":"2026-12-02T08:12:13.9159071-06:00"}
+  = VERIFICADO
+
+[29] OPTIONS /api/lecturas (preflight CORS)
+  > OPTIONS /api/lecturas
+  < 200 
+  > OPTIONS /api/lecturas
+  < 403 Invalid CORS request
+  Access-Control-Allow-Origin para http://localhost:4200: http://localhost:4200
+  Access-Control-Allow-Origin para sitio ajeno: None
+  = VERIFICADO
+
+[30] GET /api/zonas sin token
+  > GET /api/zonas
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Falta el token, es invalido o ya caduco. Inicia sesion de nuevo.","instante":"2026-12-02T08:12:13.9736325-06:00"}
+  = VERIFICADO
+
+[31] GET /api/zonas con token
+  > GET /api/zonas  [Bearer ...]
+  < 200 [{"id":1,"nombre":"Cama A","cultivo":"Jitomate","ubicacion":"Huerto escolar demo - patio norte (ficticio)"},{"id":2,"nombre":"Invernadero 1","cultivo":"Lechuga","ubicacion":"Huerto escolar demo - invernadero (ficticio)"}]
+  = VERIFICADO
+
+[32] GET /api/alertas?tamano=5
+  > GET /api/alertas?tamano=5  [Bearer ...]
+  < 200 {"contenido":[{"id":254,"lecturaId":4542,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zonaId":1,"zona":"Cama A","valor":10.00,"unidad":"C","nivel":"BAJA","mensaje":"Temperatura ambiente en Cama A: 10 C por debajo del minimo 15.00 C.","atendida":false,"creadaEn":"2026-12-02T14:12:04.411212Z"},{"id":253,"lecturaId":4541,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zonaId":1,"zona":"Cama A","valor":38.00,"unidad":"C","nivel":"ALTA","mensaje":"Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.","atendida":false,"creadaEn":"2026-12-02T14:12 ...(recortado)
+  = VERIFICADO
+
+[33] GET /api/alertas?nivel=ALTA&tamano=100
+  > GET /api/alertas?nivel=ALTA&tamano=100  [Bearer ...]
+  < 200 {"contenido":[{"id":253,"lecturaId":4541,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zonaId":1,"zona":"Cama A","valor":38.00,"unidad":"C","nivel":"ALTA","mensaje":"Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.","atendida":false,"creadaEn":"2026-12-02T14:12:03.869762Z"},{"id":252,"lecturaId":4535,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zonaId":1,"zona":"Cama A","valor":34.40,"unidad":"C","nivel":"ALTA","mensaje":"Temperatura ambiente en Cama A: 34.40 C por encima del maximo 32.00 C.","atendida":false,"creadaEn":"2026-12-02T14 ...(recortado)
+  = VERIFICADO
+
+[34] GET /api/alertas?nivel=MEDIA
+  > GET /api/alertas?nivel=MEDIA  [Bearer ...]
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"nivel","mensaje":"nivel debe ser BAJA o ALTA."}],"instante":"2026-12-02T08:12:14.1593292-06:00"}
+  = VERIFICADO
+
+[35] GET /api/alertas?atendida=false&tamano=100
+  > GET /api/alertas?atendida=false&tamano=100  [Bearer ...]
+  < 200 {"contenido":[{"id":254,"lecturaId":4542,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zonaId":1,"zona":"Cama A","valor":10.00,"unidad":"C","nivel":"BAJA","mensaje":"Temperatura ambiente en Cama A: 10 C por debajo del minimo 15.00 C.","atendida":false,"creadaEn":"2026-12-02T14:12:04.411212Z"},{"id":253,"lecturaId":4541,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zonaId":1,"zona":"Cama A","valor":38.00,"unidad":"C","nivel":"ALTA","mensaje":"Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.","atendida":false,"creadaEn":"2026-12-02T14:12 ...(recortado)
+  = VERIFICADO
+
+[36] GET /api/alertas?atendida=quiza
+  > GET /api/alertas?atendida=quiza  [Bearer ...]
+  < 400 {"codigo":"VALIDACION","mensaje":"Parametro de consulta invalido o faltante.","instante":"2026-12-02T08:12:14.182134-06:00"}
+  = VERIFICADO
+
+[37] GET /api/alertas/253 (la alerta de la lectura 38)
+  > GET /api/alertas/253  [Bearer ...]
+  < 200 {"id":253,"lecturaId":4541,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zonaId":1,"zona":"Cama A","valor":38.00,"unidad":"C","nivel":"ALTA","mensaje":"Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.","atendida":false,"creadaEn":"2026-12-02T14:12:03.869762Z"}
+  = VERIFICADO
+
+[38] GET /api/alertas/999999
+  > GET /api/alertas/999999  [Bearer ...]
+  < 404 {"codigo":"NO_ENCONTRADO","mensaje":"La alerta 999999 no existe.","instante":"2026-12-02T08:12:14.2074158-06:00"}
+  = VERIFICADO
+
+[39] PATCH /api/alertas/253 con el rol OBSERVADOR
+  > PATCH /api/alertas/253  [Bearer ...]  {"atendida": true}
+  < 403 {"codigo":"ROL_SIN_PERMISO","mensaje":"El rol OBSERVADOR no tiene permiso para esta operacion.","instante":"2026-12-02T08:12:14.3500958-06:00"}
+  = VERIFICADO
+
+[40] PATCH /api/alertas/253 con el rol COORDINACION
+  > PATCH /api/alertas/253  [Bearer ...]  {"atendida": true}
+  < 403 {"codigo":"ROL_SIN_PERMISO","mensaje":"El rol COORDINACION no tiene permiso para esta operacion.","instante":"2026-12-02T08:12:14.506143-06:00"}
+  = VERIFICADO
+
+[41] PATCH /api/alertas/253 {atendida: true} con el rol RESPONSABLE
+  > POST /api/auth/login  {"usuario": "responsable", "contrasena": "<oculta>"}
+  < 200 {"token": "eyJhbGciOiJI...(recortado)", "tipo": "Bearer", "usuario": "responsable", "rol": "RESPONSABLE", "expiraEn": "2026-12-02T08:42:14.6848543-06:00"}
+  > PATCH /api/alertas/253  [Bearer ...]  {"atendida": true}
+  < 200 {"id":253,"lecturaId":4541,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zonaId":1,"zona":"Cama A","valor":38.00,"unidad":"C","nivel":"ALTA","mensaje":"Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.","atendida":true,"atendidaEn":"2026-12-02T14:12:14.700287Z","atendidaPor":"RESPONSABLE","creadaEn":"2026-12-02T14:12:03.869762Z"}
+  = VERIFICADO
+
+[42] PATCH /api/alertas/253 {atendida: true} otra vez
+  > PATCH /api/alertas/253  [Bearer ...]  {"atendida": true}
+  < 409 {"codigo":"CONFLICTO","mensaje":"La alerta 253 ya estaba atendida.","instante":"2026-12-02T08:12:14.9973478-06:00"}
+  = VERIFICADO
+
+[43] PATCH /api/alertas/253 con cuerpo {}
+  > PATCH /api/alertas/253  [Bearer ...]  {}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"atendida","mensaje":"Indica atendida: true o false."}],"instante":"2026-12-02T08:12:15.1782158-06:00"}
+  = VERIFICADO
+
+[44] PATCH /api/alertas/253 con atendida "si"
+  > PATCH /api/alertas/253  [Bearer ...]  {"atendida": "si"}
+  < 400 {"codigo":"VALIDACION","mensaje":"El cuerpo de la peticion no es un JSON valido o algun campo no tiene el tipo esperado.","errores":[{"campo":"cuerpo","mensaje":"Revisa que cada campo tenga el tipo del contrato: numeros como 'valor', enteros como 'sensorId', booleanos como 'atendida'."}],"instante":"2026-12-02T08:12:15.3480249-06:00"}
+  = VERIFICADO
+
+[45] PATCH /api/alertas/999999
+  > PATCH /api/alertas/999999  [Bearer ...]  {"atendida": true}
+  < 404 {"codigo":"NO_ENCONTRADO","mensaje":"La alerta 999999 no existe.","instante":"2026-12-02T08:12:15.5021511-06:00"}
+  = VERIFICADO
+
+[46] PATCH /api/alertas/253 sin token
+  > PATCH /api/alertas/253  {"atendida": false}
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Falta el token, es invalido o ya caduco. Inicia sesion de nuevo.","instante":"2026-12-02T08:12:15.5153479-06:00"}
+  = VERIFICADO
+
+[47] PATCH /api/alertas/253 {atendida: false} (reabrir)
+  > PATCH /api/alertas/253  [Bearer ...]  {"atendida": false}
+  < 200 {"id":253,"lecturaId":4541,"sensorCodigo":"SEN-A-TEMP-01","variable":"Temperatura ambiente","zonaId":1,"zona":"Cama A","valor":38.00,"unidad":"C","nivel":"ALTA","mensaje":"Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C.","atendida":false,"creadaEn":"2026-12-02T14:12:03.869762Z"}
+  = VERIFICADO
+
+[48] GET /api/anotaciones?tamano=5
+  > GET /api/anotaciones?tamano=5  [Bearer ...]
+  < 200 {"contenido":[{"id":1,"zonaId":1,"zona":"Cama A","autorRol":"RESPONSABLE","texto":"Sensores instalados y calibrados con datos ficticios de laboratorio.","creadaEn":"2026-09-12T00:24:51.395115Z"}],"pagina":0,"tamano":5,"total":1}
+  = VERIFICADO
+
+[49] GET /api/anotaciones?zonaId=abc
+  > GET /api/anotaciones?zonaId=abc  [Bearer ...]
+  < 400 {"codigo":"VALIDACION","mensaje":"Parametro de consulta invalido o faltante.","instante":"2026-12-02T08:12:15.9806299-06:00"}
+  = VERIFICADO
+
+[50] POST /api/anotaciones con el rol COORDINACION (solo zona)
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 1, "texto": "[prueba] P05 anotacion de coordinacion"}
+  < 201 {"id":76,"zonaId":1,"zona":"Cama A","autorRol":"COORDINACION","texto":"[prueba] P05 anotacion de coordinacion","creadaEn":"2026-12-02T14:12:16.139621Z"}
+  = VERIFICADO
+
+[51] POST /api/anotaciones con el rol OBSERVADOR sobre la lectura 4540
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 1, "lecturaId": 4540, "texto": "[prueba] P05 anotacion sobre una lectura"}
+  < 201 {"id":77,"zonaId":1,"zona":"Cama A","lecturaId":4540,"autorRol":"OBSERVADOR","texto":"[prueba] P05 anotacion sobre una lectura","creadaEn":"2026-12-02T14:12:16.507289Z"}
+  = VERIFICADO
+
+[52] GET /api/anotaciones/76
+  > GET /api/anotaciones/76  [Bearer ...]
+  < 200 {"id":76,"zonaId":1,"zona":"Cama A","autorRol":"COORDINACION","texto":"[prueba] P05 anotacion de coordinacion","creadaEn":"2026-12-02T14:12:16.139621Z"}
+  = VERIFICADO
+
+[53] GET /api/anotaciones/999999
+  > GET /api/anotaciones/999999  [Bearer ...]
+  < 404 {"codigo":"NO_ENCONTRADO","mensaje":"La anotacion 999999 no existe.","instante":"2026-12-02T08:12:16.6953339-06:00"}
+  = VERIFICADO
+
+[54] POST /api/anotaciones texto "ok" (2 caracteres)
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 1, "texto": "ok"}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"texto","mensaje":"La anotacion debe tener al menos 3 caracteres."}],"instante":"2026-12-02T08:12:16.8464304-06:00"}
+  = VERIFICADO
+
+[55] POST /api/anotaciones texto de 301 caracteres
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 1, "texto": "[prueba] P05 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"texto","mensaje":"La anotacion no puede exceder 300 caracteres."}],"instante":"2026-12-02T08:12:17.1388872-06:00"}
+  = VERIFICADO
+
+[56] POST /api/anotaciones texto "   ab   " (recortado quedan 2)
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 1, "texto": "   ab   "}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"texto","mensaje":"La anotacion debe tener al menos 3 caracteres."}],"instante":"2026-12-02T08:12:17.4338997-06:00"}
+  = VERIFICADO
+
+[57] POST /api/anotaciones sin zonaId
+  > POST /api/anotaciones  [Bearer ...]  {"texto": "[prueba] P05 sin zona"}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"zonaId","mensaje":"Debe indicar la zona."}],"instante":"2026-12-02T08:12:17.7433808-06:00"}
+  = VERIFICADO
+
+[58] POST /api/anotaciones sin texto
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 1}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"texto","mensaje":"El texto de la anotacion es obligatorio."}],"instante":"2026-12-02T08:12:18.0527329-06:00"}
+  = VERIFICADO
+
+[59] POST /api/anotaciones lecturaId -3
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 1, "lecturaId": -3, "texto": "[prueba] P05 lectura negativa"}
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"lecturaId","mensaje":"El identificador de la lectura no es valido."}],"instante":"2026-12-02T08:12:18.3472071-06:00"}
+  = VERIFICADO
+
+[60] POST /api/anotaciones zonaId 999, no existe
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 999, "texto": "[prueba] P05 zona inexistente"}
+  < 404 {"codigo":"NO_ENCONTRADO","mensaje":"La zona 999 no existe.","instante":"2026-12-02T08:12:18.6431193-06:00"}
+  = VERIFICADO
+
+[61] POST /api/anotaciones lecturaId 999999, no existe
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 1, "lecturaId": 999999, "texto": "[prueba] P05 lectura inexistente"}
+  < 404 {"codigo":"NO_ENCONTRADO","mensaje":"La lectura 999999 no existe.","instante":"2026-12-02T08:12:18.9503919-06:00"}
+  = VERIFICADO
+
+[62] POST /api/anotaciones zonaId 2 con la lectura 4540, que es de la zona 1
+  > POST /api/anotaciones  [Bearer ...]  {"zonaId": 2, "lecturaId": 4540, "texto": "[prueba] P05 lectura de otra zona"}
+  < 422 {"codigo":"REGLA_DE_NEGOCIO","mensaje":"La lectura 4540 pertenece a Cama A, no a Invernadero 1.","instante":"2026-12-02T08:12:19.2370107-06:00"}
+  = VERIFICADO
+
+[63] POST /api/anotaciones sin token
+  > POST /api/anotaciones  {"zonaId": 1, "texto": "[prueba] P05 sin token"}
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Falta el token, es invalido o ya caduco. Inicia sesion de nuevo.","instante":"2026-12-02T08:12:19.5187101-06:00"}
+  = VERIFICADO
+
+[64] GET /api/telemetria/estado
+  > GET /api/telemetria/estado  [Bearer ...]
+  < 200 {"intervaloSegundos":5,"plazoSinSenalSegundos":15,"ingestaHttp":"HABILITADA","mqtt":"CONECTADO","mqttUrl":"tcp://localhost:1883","mqttMensajes":33,"mqttUltimoMensaje":"2026-12-02T08:11:49.5750732-06:00"}
+  = VERIFICADO
+
+[65] GET /api/telemetria/dispositivos sin token
+  > GET /api/telemetria/dispositivos
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Falta el token, es invalido o ya caduco. Inicia sesion de nuevo.","instante":"2026-12-02T08:12:19.6885005-06:00"}
+  = VERIFICADO
+
+[66] POST /api/telemetria sin clave y con clave incorrecta
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:19Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.37"}
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Clave de dispositivo ausente o incorrecta.","instante":"2026-12-02T08:12:19.704487-06:00"}
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:19Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.37"}
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Clave de dispositivo ausente o incorrecta.","instante":"2026-12-02T08:12:19.7192661-06:00"}
+  > POST /api/telemetria  [Bearer ...]  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:19Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.37"}
+  < 401 {"codigo":"NO_AUTENTICADO","mensaje":"Clave de dispositivo ausente o incorrecta.","instante":"2026-12-02T08:12:19.721272-06:00"}
+  = VERIFICADO
+
+[67] POST /api/telemetria valor 24.37 (dentro del umbral)
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:20Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.37"}
+  < 201 {"id":5143,"dispositivo":"SEN-A-TEMP-01","sensorId":2,"lecturaId":4545,"transporte":"http","estado":"aceptado","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"24.37","instanteDispositivo":"2026-12-02T14:12:20Z","recibidoEn":"2026-12-02T14:12:20.306313Z"}
+  = VERIFICADO
+
+[68] POST /api/telemetria valor 38 (sobre el umbral)
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:21Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "38"}
+  < 201 {"id":5144,"dispositivo":"SEN-A-TEMP-01","sensorId":2,"lecturaId":4546,"transporte":"http","estado":"aceptado","motivo":"alerta ALTA","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"38","instanteDispositivo":"2026-12-02T14:12:21Z","recibidoEn":"2026-12-02T14:12:20.991198Z","alerta":"ALTA"}
+  = VERIFICADO
+
+[69] POST /api/telemetria valor 150, fuera del rango fisico
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:23Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "150"}
+  < 422 {"id":5145,"dispositivo":"SEN-A-TEMP-01","sensorId":2,"transporte":"http","estado":"rechazado","motivo":"fuera del rango fisico [-10.00, 60.00] C","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"150","instanteDispositivo":"2026-12-02T14:12:23Z","recibidoEn":"2026-12-02T14:12:21.454602Z"}
+  = VERIFICADO
+
+[70] POST /api/telemetria valor no numerico
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:24Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "error"}
+  < 422 {"id":5146,"dispositivo":"SEN-A-TEMP-01","transporte":"http","estado":"rechazado","motivo":"el valor no es numerico (error)","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"error","instanteDispositivo":"2026-12-02T14:12:24Z","recibidoEn":"2026-12-02T14:12:21.995593Z"}
+  = VERIFICADO
+
+[71] POST /api/telemetria valor con tres decimales
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:25Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.375"}
+  < 422 {"id":5147,"dispositivo":"SEN-A-TEMP-01","transporte":"http","estado":"rechazado","motivo":"el valor tiene mas de 2 decimales (24.375)","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"24.375","instanteDispositivo":"2026-12-02T14:12:25Z","recibidoEn":"2026-12-02T14:12:22.575835Z"}
+  = VERIFICADO
+
+[72] POST /api/telemetria instante dos horas en el futuro
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T16:12:21Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.37"}
+  < 422 {"id":5148,"dispositivo":"SEN-A-TEMP-01","transporte":"http","estado":"rechazado","motivo":"instante en el futuro (2026-12-02T16:12:21Z)","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"24.37","instanteDispositivo":"2026-12-02T16:12:21Z","recibidoEn":"2026-12-02T14:12:23.150852Z"}
+  = VERIFICADO
+
+[73] POST /api/telemetria instante de hace dos dias
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-11-30T14:12:21Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.37"}
+  < 422 {"id":5149,"dispositivo":"SEN-A-TEMP-01","transporte":"http","estado":"rechazado","motivo":"instante de hace mas de 24 horas (2026-11-30T14:12:21Z)","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"24.37","instanteDispositivo":"2026-11-30T14:12:21Z","recibidoEn":"2026-12-02T14:12:23.738065Z"}
+  = VERIFICADO
+
+[74] POST /api/telemetria dispositivo no registrado
+  > POST /api/telemetria  {"dispositivo": "SEN-X-FALSO-99", "instante": "2026-12-02T14:12:26Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.37"}
+  < 422 {"id":5150,"dispositivo":"SEN-X-FALSO-99","transporte":"http","estado":"rechazado","motivo":"dispositivo no registrado","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"24.37","instanteDispositivo":"2026-12-02T14:12:26Z","recibidoEn":"2026-12-02T14:12:24.310201Z"}
+  = VERIFICADO
+
+[75] POST /api/telemetria unidad que no es la del sensor
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:27Z", "variable": "Temperatura ambiente", "unidad": "F", "valor": "24.37"}
+  < 422 {"id":5151,"dispositivo":"SEN-A-TEMP-01","sensorId":2,"transporte":"http","estado":"rechazado","motivo":"la unidad 'F' no es la del sensor (C)","variable":"Temperatura ambiente","unidad":"F","valorRecibido":"24.37","instanteDispositivo":"2026-12-02T14:12:27Z","recibidoEn":"2026-12-02T14:12:24.872942Z"}
+  = VERIFICADO
+
+[76] POST /api/telemetria mismo dispositivo e instante que el mensaje aceptado (duplicado)
+  > POST /api/telemetria  {"dispositivo": "SEN-A-TEMP-01", "instante": "2026-12-02T14:12:20Z", "variable": "Temperatura ambiente", "unidad": "C", "valor": "24.37"}
+  < 422 {"id":5152,"dispositivo":"SEN-A-TEMP-01","sensorId":2,"transporte":"http","estado":"rechazado","motivo":"duplicado: ya se acepto un mensaje con ese instante","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"24.37","instanteDispositivo":"2026-12-02T14:12:20Z","recibidoEn":"2026-12-02T14:12:25.405842Z"}
+  = VERIFICADO
+
+[77] POST /api/telemetria con JSON mal formado
+  > POST /api/telemetria  {"dispositivo": 
+  < 400 {"codigo":"VALIDACION","mensaje":"El cuerpo de la peticion no es un JSON valido o algun campo no tiene el tipo esperado.","errores":[{"campo":"cuerpo","mensaje":"Revisa que cada campo tenga el tipo del contrato: numeros como 'valor', enteros como 'sensorId', booleanos como 'atendida'."}],"instante":"2026-12-02T08:12:25.712528-06:00"}
+  = VERIFICADO
+
+[78] GET /api/telemetria/dispositivos
+  > GET /api/telemetria/dispositivos  [Bearer ...]
+  < 200 [{"sensorId":3,"codigo":"SEN-A-HSUE-01","activo":true,"zona":"Cama A","variable":"Humedad de suelo","unidad":"%","umbralMinimo":40.00,"umbralMaximo":80.00,"estado":"SIN_SENAL","ultimoValor":59.42,"ultimoInstante":"2026-12-02T14:11:38Z","ultimoEvento":"2026-12-02T14:11:38.649983Z","segundosSinSenal":47,"eventosAceptados":5,"eventosRechazados":1,"alertasPendientes":0},{"sensorId":2,"codigo":"SEN-A-TEMP-01","activo":true,"zona":"Cama A","variable":"Temperatura ambiente","unidad":"C","umbralMinimo":15.00,"umbralMaximo":32.00,"estado":"EN_LINEA","ultimoValor":38,"ultimoInstante":"2026-12-02T14:12:2 ...(recortado)
+  = VERIFICADO
+
+[79] GET /api/telemetria/eventos?estado=rechazado
+  > GET /api/telemetria/eventos?estado=rechazado&tamano=20  [Bearer ...]
+  < 200 {"contenido":[{"id":5152,"dispositivo":"SEN-A-TEMP-01","sensorId":2,"transporte":"http","estado":"rechazado","motivo":"duplicado: ya se acepto un mensaje con ese instante","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"24.37","instanteDispositivo":"2026-12-02T14:12:20Z","recibidoEn":"2026-12-02T14:12:25.405842Z"},{"id":5151,"dispositivo":"SEN-A-TEMP-01","sensorId":2,"transporte":"http","estado":"rechazado","motivo":"la unidad 'F' no es la del sensor (C)","variable":"Temperatura ambiente","unidad":"F","valorRecibido":"24.37","instanteDispositivo":"2026-12-02T14:12:27Z","recibid ...(recortado)
+  = VERIFICADO
+
+[80] GET /api/telemetria/eventos?estado=raro
+  > GET /api/telemetria/eventos?estado=raro  [Bearer ...]
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"estado","mensaje":"estado debe ser aceptado, rechazado o desconexion."}],"instante":"2026-12-02T08:12:26.0360964-06:00"}
+  = VERIFICADO
+
+[81] GET /api/telemetria/serie?sensorId=2
+  > GET /api/telemetria/serie?sensorId=2&limite=100  [Bearer ...]
+  < 200 [{"lecturaId":4517,"instante":"2026-12-02T14:11:28Z","valor":23.94,"origen":"simulado"},{"lecturaId":4522,"instante":"2026-12-02T14:11:30Z","valor":23.46,"origen":"simulado"},{"lecturaId":4532,"instante":"2026-12-02T14:11:36Z","valor":22.74,"origen":"simulado"},{"lecturaId":4535,"instante":"2026-12-02T14:11:38Z","valor":34.40,"origen":"simulado","alerta":"ALTA"},{"lecturaId":4538,"instante":"2026-12-02T14:11:44Z","valor":23.69,"origen":"simulado"},{"lecturaId":4539,"instante":"2026-12-02T14:11:46Z","valor":23.53,"origen":"simulado"},{"lecturaId":4540,"instante":"2026-12-02T14:12:03.191444Z","v ...(recortado)
+  = VERIFICADO
+
+[82] GET /api/telemetria/serie con limite 0 y sin sensorId
+  > GET /api/telemetria/serie?sensorId=2&limite=0  [Bearer ...]
+  < 400 {"codigo":"VALIDACION","mensaje":"La peticion tiene datos invalidos; no se guardo nada.","errores":[{"campo":"limite","mensaje":"limite debe estar entre 1 y 500."}],"instante":"2026-12-02T08:12:26.0808196-06:00"}
+  > GET /api/telemetria/serie  [Bearer ...]
+  < 400 {"codigo":"VALIDACION","mensaje":"Parametro de consulta invalido o faltante.","instante":"2026-12-02T08:12:26.0828246-06:00"}
+  = VERIFICADO
+
+[83] Mensajes que llegaron por MQTT (publicados por scripts/simulador_iot.py antes de estas pruebas)
+  > GET /api/telemetria/eventos?tamano=100  [Bearer ...]
+  < 200 {"contenido":[{"id":5152,"dispositivo":"SEN-A-TEMP-01","sensorId":2,"transporte":"http","estado":"rechazado","motivo":"duplicado: ya se acepto un mensaje con ese instante","variable":"Temperatura ambiente","unidad":"C","valorRecibido":"24.37","instanteDispositivo":"2026-12-02T14:12:20Z","recibidoEn":"2026-12-02T14:12:25.405842Z"},{"id":5151,"dispositivo":"SEN-A-TEMP-01","sensorId":2,"transporte":"http","estado":"rechazado","motivo":"la unidad 'F' no es la del sensor (C)","variable":"Temperatura ambiente","unidad":"F","valorRecibido":"24.37","instanteDispositivo":"2026-12-02T14:12:27Z","recibid ...(recortado)
+  por MQTT: 23 aceptados, 9 rechazados, 1 desconexiones (ultima voluntad)
+  = VERIFICADO
+
+[84] GET /v3/api-docs (OpenAPI generado por springdoc) frente al contrato escrito
+  > GET /v3/api-docs
+  < 200 {"openapi":"3.0.1","info":{"title":"PR09 Monitoreo de huerto - API REST","description":"Generado desde el codigo. El contrato de referencia es docs/p04/openapi.yaml.","version":"0.6.0"},"servers":[{"url":"http://localhost:8081","description":"Generated server url"}],"paths":{"/api/telemetria":{"post":{"tags":["telemetria-controller"],"operationId":"ingresar","parameters":[{"name":"X-Clave-Dispositivo","in":"header","required":false,"schema":{"type":"string"}}],"requestBody":{"content":{"application/json":{"schema":{"$ref":"#/components/schemas/MensajeTelemetria"}}},"required":true},"responses" ...(recortado)
+  Operaciones implementadas: GET /api/alertas, GET /api/alertas/{id}, PATCH /api/alertas/{id}, GET /api/anotaciones, POST /api/anotaciones, GET /api/anotaciones/{id}, POST /api/auth/login, GET /api/health, GET /api/lecturas, POST /api/lecturas, GET /api/lecturas/{id}, GET /api/sensores, POST /api/telemetria, GET /api/telemetria/dispositivos, GET /api/telemetria/estado, GET /api/telemetria/eventos, GET /api/telemetria/serie, GET /api/zonas
+  En el contrato y sin implementar: ninguna
+  = VERIFICADO
+
+RESUMEN: 84/84 casos VERIFICADO

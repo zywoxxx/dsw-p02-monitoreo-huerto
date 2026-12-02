@@ -128,7 +128,7 @@ if [ "$MODULO" = "M03" ]; then
 
   paso "Recorrido de aceptacion en navegador real (Playwright)"
   if command -v python >/dev/null 2>&1 && python -c "import playwright" 2>/dev/null; then
-    if BASE_URL="$BASE_URL" PSQL_CMD="$PSQL_CMD" python scripts/pruebas_jsf.py > "$EVID/09_pruebas_jsf_salida.txt" 2>&1; then
+    if BASE_URL="$BASE_URL" PSQL_CMD="$PSQL_CMD" EVID_DIR="$EVID" python scripts/pruebas_jsf.py > "$EVID/09_pruebas_jsf_salida.txt" 2>&1; then
       ok "pruebas_jsf.py termino sin casos NO_VERIFICADO"
     else
       falla "pruebas_jsf.py reporto fallos (ver $EVID/pruebas_jsf_resultados.txt)"

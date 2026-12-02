@@ -1,0 +1,15 @@
+prueba de recuperacion - 2026-12-02T08:18:52-06:00 - commit 1984699
+== 1. salud con todo arriba
+HTTP/1.1 200 
+{"app":"huerto-api PR09 (P04 Spring Boot)","status":"UP","db":"UP","postgres":"PostgreSQL 16.15","lecturas":61,"mqtt":"UP"}
+sesion de observador iniciada (token recortado: eyJhbGciOiJI...)
+== 2. base detenida (docker stop dsw-p02-huerto-db)
+HTTP/1.1 503 
+{"app":"huerto-api PR09 (P04 Spring Boot)","status":"DOWN","db":"DOWN","error":"PostgreSQL no responde"}
+== 2b. registrar una lectura con la base detenida (con token)
+POST /api/lecturas -> 503
+{"codigo":"BASE_NO_DISPONIBLE","mensaje":"No fue posible completar la operacion en PostgreSQL; no se guardo nada.","instante":"2026-12-02T14:19:14.889421Z"}
+== 3. base de nuevo arriba (docker start) tras 2 s
+HTTP/1.1 200 
+{"app":"huerto-api PR09 (P04 Spring Boot)","status":"UP","db":"UP","postgres":"PostgreSQL 16.15","lecturas":79,"mqtt":"UP"}
+la API no se reinicio (mismo arranque del contenedor: 2026-12-02T14:18:35.739437993Z)

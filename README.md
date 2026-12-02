@@ -6,7 +6,8 @@ umbral operativo y permite anotaciones por rol. Todos los datos son ficticios.
 
 | Incremento | Estado | Tecnologia | WAR / contexto |
 |---|---|---|---|
-| **P07 (actual)** - seguridad, pruebas y despliegue | `verify-module.sh P07` (ver `docs/p07/verificacion.md`) | Lista OWASP aplicada (7 hallazgos corregidos), 429 por intentos, cabeceras y CSP, secretos obligatorios en Docker, guia de despliegue con rollback | mismos contenedores |
+| **P08 (cierre)** - release 1.0.0 y defensa | `verify-module.sh ALL` (ver `docs/p08/evidencia/INDICE.md`) | Verificacion integral de todos los incrementos sobre el mismo commit, release `v1.0.0` (`scripts/release.sh`), informe tecnico, guion de demostracion y defensa individual | mismos contenedores; `release/huerto-1.0.0.zip` |
+| P07 - seguridad, pruebas y despliegue | `verify-module.sh P07` (ver `docs/p07/verificacion.md`) | Lista OWASP aplicada (7 hallazgos corregidos), 429 por intentos, cabeceras y CSP, secretos obligatorios en Docker, guia de despliegue con rollback | mismos contenedores |
 | P06 - Web 4.0 IoT | `verify-module.sh P06` (ver `docs/p06/verificacion.md`) | Simulador Python + Mosquitto (MQTT) + ingesta en la API + tabla `evento_iot` + dashboard Angular con serie temporal; contrato 0.6.0 (18 operaciones) | `--profile iot` agrega broker y simulador |
 | P05 - integracion Web 3.0 | `verify-module.sh M05` -> VERIFICADO el 2026-10-21 (64 casos del contrato, 23 en navegador, 37 pruebas de la API, 9 del cliente) | Las 13 operaciones del contrato 0.5.0 implementadas: zonas, alertas con cambio de estado (`PATCH`), anotaciones; migracion `sql/04` | mismos puertos que P04; `./scripts/demo_p05.sh` levanta todo |
 | P04 - Web 3.0 | `verify-module.sh M04` -> VERIFICADO el 2026-09-29 y el 2026-10-09 (30 casos del contrato, 12 en navegador, 16 pruebas de la API, 5 del cliente) | Angular 16.2.12 + API REST Spring Boot 2.7.18 (Java 11) + PostgreSQL 16; contrato OpenAPI 3.0.3 | `frontend-angular/` en `http://localhost:4200`, `api-spring/` en `http://localhost:8081` |
@@ -43,7 +44,7 @@ dsw-p02-monitoreo-huerto/
 ├── docker/docker-compose.yml      # PostgreSQL 16 en localhost:5436; ejecuta sql/01 y 02 al crear el volumen
 ├── sql/                           # 01_schema, 02_seed, 03_consultas_verificacion, 99_cleanup
 ├── scripts/
-│   ├── verify-module.sh           # M02, M03 o M04 (M04 delega en verify-m04.sh)
+│   ├── verify-module.sh           # M02, M03, M04, M05, P06, P07 o ALL (verify-all.sh: verificacion integral de P08)
 │   ├── verify-m04.sh, pruebas_api.py, recorrido_angular.py, prueba_base_detenida.sh, diagramas_p04.py   # P04
 │   ├── redeploy-tomcat.sh         # reinicio limpio de Tomcat (Windows bloquea los jars desplegados)
 │   ├── pruebas_jsf.py             # recorrido de aceptacion P03 con Playwright (capturas + conteos en psql)
@@ -476,7 +477,29 @@ Lo que cambio en el codigo y la configuracion:
 API_URL=http://localhost:8081 ./scripts/revisar_seguridad.sh    # solo la lista, con la API arrancada
 ```
 
-## 12. Equipo
+## 12. P08: cierre, release y defensa
+
+P08 no agrega funciones: congela el proyecto, lo verifica completo, construye la version liberable y lo documenta
+para la defensa.
+
+| Documento | Contenido |
+|---|---|
+| `docs/p08/informe-tecnico.md` | alcance, arquitectura, trazabilidad RF/CA, pruebas, seguridad, despliegue, contribuciones y conclusiones |
+| `docs/p08/demostracion.md` | guion de la demostracion: recorrido extremo a extremo, fuente IoT, recuperacion (base, broker, rollback) y preguntas esperadas |
+| `docs/p08/evidencia/INDICE.md` | cada evidencia frente a los seis criterios de R08, con los estados declarados |
+| `docs/p08/individual/` | defensa individual y reflexion final (`P08_APELLIDO_NOMBRE`) |
+
+```bash
+./scripts/verify-module.sh ALL        # M02 (reconstruido desde el historial), M03, M05, P07, pila Docker y recuperacion; 30 a 45 min
+cat docs/p08/evidencia/txt/13_resumen.txt
+./scripts/release.sh 1.0.0            # release/huerto-1.0.0.zip con jar, wars, cliente, sql, docker, guias y SHA256SUMS.txt
+./scripts/cleanup.sh
+```
+
+La guia de la EE llama `M06` a este modulo; `verify-module.sh M06` es un alias de `ALL`. La release publicada esta
+en GitHub Releases con la etiqueta `v1.0.0` y las mismas sumas SHA-256.
+
+## 13. Equipo
 
 | Responsabilidad | Integrante | GitHub |
 |---|---|---|

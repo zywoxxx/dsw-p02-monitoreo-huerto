@@ -64,11 +64,21 @@ Hora local America/Mexico_City (UTC-6). Un resultado fallido se registra tal cua
 
 | 53 | 2026-11-27 22:10 | verify-module.sh P07 | Corrida final con los arreglos de H7 (CSP) y de la suscripcion MQTT; pila Docker completa por nginx repetida antes (`16_cabeceras_nginx.txt`: 5 de 5 en linea, sin errores de consola) | `RESULTADO: VERIFICADO`, 0 fallos: 58 JUnit, 11 specs, 84/84 contrato, 26/26 navegador, 45 controles de seguridad VERIFICADO y 1 PENDIENTE declarado. | La evidencia de P07 corresponde al codigo final. | Documentos de entrega, commit y push sin coautoria. |
 
+| 54 | 2026-12-02 07:30 | verify-module.sh ALL (M06) | Primera corrida de la verificacion integral de P08 sobre el commit 1984699 | `RESULTADO: VERIFICADO`, 0 fallos: M02 reconstruido desde 832f377 con `git worktree` (18 comprobaciones), M03 (26 en navegador, 21 JUnit), M05 (84/84 contrato, 26/26 navegador, 58 JUnit, 11 specs), P07 (idem mas 45 controles de seguridad), pila Docker (6 contenedores, cabeceras, dashboard bajo la CSP) y recuperacion (503 con la base detenida, 200 al volver). Duro 45 min. | Los seis incrementos funcionan sobre el mismo commit y la misma base. **Dos detalles:** (a) el `POST` con la base detenida respondio 401 y no 503 porque la prueba no mandaba token; (b) `pruebas_jsf.py` escribio sus dos archivos de texto en `docs/p03/evidencia/txt` (solo las imagenes aceptaban otra carpeta), tocando la evidencia entregada en P03. | (a) `scripts/prueba_recuperacion.sh` con sesion de observador, llamado por el verificador; (b) `EVID_DIR` en `pruebas_jsf.py`; los dos archivos se copiaron a `m03/txt` y los de P03 se restauraron con `git checkout`. Repetir solo la recuperacion contra la pila. |
+| 55 | 2026-12-02 08:40 | prueba_recuperacion.sh | Recuperacion contra la pila Docker, con token | `RESULTADO: VERIFICADO`: salud 503 y `POST /api/lecturas -> 503` con la base detenida (nunca 500); al volver la base, 200 en 2 s y el contenedor de la API no se reinicio. | Evidencia `docs/p08/evidencia/txt/07_recuperacion.txt` regenerada. | Release 1.0.0, documentos, etiqueta y push. |
+
+| 56 | 2026-12-02 08:50 | verify-all.sh | Revision de la evidencia de la corrida 54 | Las capturas de M05 y P07 quedaron en `m05/txt/m05/img` y `p07/txt/p07/img` en lugar de `m05/img` y `p07/img`. | En una asignacion de prefijo (`EVID="$EVID/p07/txt" IMG="$EVID/p07/img" cmd`) bash evalua las asignaciones en orden y la segunda ya ve el `EVID` reasignado. | Variables intermedias en el verificador; las capturas se movieron a su carpeta y las rutas en los `.txt` se corrigieron. Sin efecto en los resultados. |
+
 ## Pruebas pendientes o no verificadas (declaracion honesta)
 
 P06 (ver tambien `docs/p06/verificacion.md`): **NO_VERIFICADO** MQTT con TLS y ACL por tema; varias instancias de la API en el mismo broker. **PENDIENTE** retencion de `evento_iot`; reproduccion por otro integrante.
 
 P07 (ver tambien `docs/p07/verificacion.md`): **DECLARADO** sin TLS; Spring Boot 2.7 y Angular 16 fuera de soporte (versiones de la EE); token sin revocacion. **PENDIENTE** OWASP Dependency-Check (necesita descargar la base NVD).
+
+P08 (ver tambien `docs/p08/evidencia/INDICE.md`):
+
+- **NO_VERIFICADO**: TLS; despliegue en Linux/macOS; concurrencia y carga; caducidad real del token.
+- **PENDIENTE**: reproduccion por otro integrante en maquina limpia (CA05); OWASP Dependency-Check; confirmacion del facilitador en F02.
 
 P05 (ver tambien `docs/p05/verificacion.md`):
 

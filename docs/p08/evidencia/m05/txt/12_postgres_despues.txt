@@ -1,0 +1,85 @@
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+   base    |  usuario   
+-----------+------------
+ huerto_db | huerto_app
+(1 row)
+
+ table_name 
+------------
+ alerta
+ anotacion
+ evento_iot
+ lectura
+ sensor
+ umbral
+ variable
+ zona
+(8 rows)
+
+  entidad  | registros 
+-----------+-----------
+ zona      |         2
+ variable  |         4
+ sensor    |         5
+ umbral    |         5
+ lectura   |        11
+ alerta    |         4
+ anotacion |         5
+(7 rows)
+
+  id  |    codigo     |       variable       |  zona  | valor | unidad |  origen  |             observacion             |         registrado_en         | alerta 
+------+---------------+----------------------+--------+-------+--------+----------+-------------------------------------+-------------------------------+--------
+ 4516 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 38.00 | C      | manual   | [prueba] P05 Angular alerta         | 2026-12-02 14:10:28.436365+00 | ALTA
+ 4515 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 25.50 | C      | manual   | [prueba] P05 Angular lectura valida | 2026-12-02 14:10:28.003725+00 | 
+ 4514 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 38.00 | C      | simulado | [iot] http SEN-A-TEMP-01            | 2026-12-02 14:10:07+00        | ALTA
+ 4513 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 24.37 | C      | simulado | [iot] http SEN-A-TEMP-01            | 2026-12-02 14:10:06+00        | 
+ 4512 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 32.00 | C      | manual   | [prueba] P05 limite superior        | 2026-12-02 14:09:53.338852+00 | 
+ 4511 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 15.00 | C      | manual   | [prueba] P05 limite inferior        | 2026-12-02 14:09:53.316057+00 | 
+ 4510 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 10.00 | C      | manual   | [prueba] P05 alerta baja            | 2026-12-02 14:09:53.006523+00 | BAJA
+ 4509 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 38.00 | C      | manual   | [prueba] P05 alerta alta            | 2026-12-02 14:09:52.439663+00 | ALTA
+ 4508 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 25.50 | C      | manual   | [prueba] P05 lectura valida         | 2026-12-02 14:09:51.827307+00 | 
+    1 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 24.50 | C      | simulado | Carga inicial del laboratorio       | 2026-09-12 00:24:51.395115+00 | 
+(10 rows)
+
+ id  |    codigo     | nivel |                               mensaje                               | atendida | atendida_en | atendida_por |           creada_en           
+-----+---------------+-------+---------------------------------------------------------------------+----------+-------------+--------------+-------------------------------
+ 249 | SEN-A-TEMP-01 | ALTA  | Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C. | f        |             |              | 2026-12-02 14:10:28.436365+00
+ 248 | SEN-A-TEMP-01 | ALTA  | Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C. | f        |             |              | 2026-12-02 14:10:06.801232+00
+ 247 | SEN-A-TEMP-01 | BAJA  | Temperatura ambiente en Cama A: 10 C por debajo del minimo 15.00 C. | f        |             |              | 2026-12-02 14:09:53.006523+00
+ 246 | SEN-A-TEMP-01 | ALTA  | Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C. | f        |             |              | 2026-12-02 14:09:52.439663+00
+(4 rows)
+
+ id |  zona  |  autor_rol   |                                texto                                 | lectura_id |           creada_en           
+----+--------+--------------+----------------------------------------------------------------------+------------+-------------------------------
+ 75 | Cama A | COORDINACION | [prueba] P05 anotacion de coordinacion desde Angular                 |            | 2026-12-02 14:10:32.519512+00
+ 74 | Cama A | RESPONSABLE  | [prueba] P05 anotacion desde Angular                                 |            | 2026-12-02 14:10:31.639417+00
+ 73 | Cama A | OBSERVADOR   | [prueba] P05 anotacion sobre una lectura                             |       4508 | 2026-12-02 14:10:02.353432+00
+ 72 | Cama A | COORDINACION | [prueba] P05 anotacion de coordinacion                               |            | 2026-12-02 14:10:02.06964+00
+  1 | Cama A | RESPONSABLE  | Sensores instalados y calibrados con datos ficticios de laboratorio. |            | 2026-09-12 00:24:51.395115+00
+(5 rows)
+
+  id  |  dispositivo   | transporte |  estado   |                         motivo                          | valor_recibido |  instante_dispositivo  |          recibido_en          | lectura_id 
+------+----------------+------------+-----------+---------------------------------------------------------+----------------+------------------------+-------------------------------+------------
+ 5109 | SEN-A-TEMP-01  | http       | rechazado | duplicado: ya se acepto un mensaje con ese instante     | 24.37          | 2026-12-02 14:10:06+00 | 2026-12-02 14:10:11.400469+00 |           
+ 5108 | SEN-A-TEMP-01  | http       | rechazado | la unidad 'F' no es la del sensor (C)                   | 24.37          | 2026-12-02 14:10:12+00 | 2026-12-02 14:10:10.798566+00 |           
+ 5107 | SEN-X-FALSO-99 | http       | rechazado | dispositivo no registrado                               | 24.37          | 2026-12-02 14:10:11+00 | 2026-12-02 14:10:10.244028+00 |           
+ 5106 | SEN-A-TEMP-01  | http       | rechazado | instante de hace mas de 24 horas (2026-11-30T14:10:06Z) | 24.37          | 2026-11-30 14:10:06+00 | 2026-12-02 14:10:09.665525+00 |           
+ 5105 | SEN-A-TEMP-01  | http       | rechazado | instante en el futuro (2026-12-02T16:10:06Z)            | 24.37          | 2026-12-02 16:10:06+00 | 2026-12-02 14:10:09.06055+00  |           
+ 5104 | SEN-A-TEMP-01  | http       | rechazado | el valor tiene mas de 2 decimales (24.375)              | 24.375         | 2026-12-02 14:10:10+00 | 2026-12-02 14:10:08.484539+00 |           
+ 5103 | SEN-A-TEMP-01  | http       | rechazado | el valor no es numerico (error)                         | error          | 2026-12-02 14:10:09+00 | 2026-12-02 14:10:07.830687+00 |           
+ 5102 | SEN-A-TEMP-01  | http       | rechazado | fuera del rango fisico [-10.00, 60.00] C                | 150            | 2026-12-02 14:10:08+00 | 2026-12-02 14:10:07.263417+00 |           
+ 5101 | SEN-A-TEMP-01  | http       | aceptado  | alerta ALTA                                             | 38             | 2026-12-02 14:10:07+00 | 2026-12-02 14:10:06.801232+00 |       4514
+ 5100 | SEN-A-TEMP-01  | http       | aceptado  |                                                         | 24.37          | 2026-12-02 14:10:06+00 | 2026-12-02 14:10:06.100784+00 |       4513
+(10 rows)
+
+  dispositivo   |  estado   | eventos |            ultimo             
+----------------+-----------+---------+-------------------------------
+ SEN-A-TEMP-01  | aceptado  |       2 | 2026-12-02 14:10:06.801232+00
+ SEN-A-TEMP-01  | rechazado |       7 | 2026-12-02 14:10:11.400469+00
+ SEN-X-FALSO-99 | rechazado |       1 | 2026-12-02 14:10:10.244028+00
+(3 rows)
+

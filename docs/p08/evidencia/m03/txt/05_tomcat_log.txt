@@ -1,0 +1,8 @@
+02-Dec-2026 08:07:26.424 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR Despliegue del archivo [<CATALINA_HOME>\webapps\web1.war] de la aplicación web
+02-Dec-2026 08:07:27.048 INFO [main] org.apache.catalina.startup.HostConfig.deployWAR Despliegue del archivo [<CATALINA_HOME>\webapps\web2.war] de la aplicación web
+02-Dec-2026 08:07:28.044 INFO [main] org.jboss.weld.environment.servlet.EnhancedListener.onStartup WELD-ENV-001008: Initialize Weld using ServletContainerInitializer
+02-Dec-2026 08:07:28.157 INFO [main] org.jboss.weld.environment.deployment.discovery.ReflectionDiscoveryStrategy.processAnnotatedDiscovery WELD-ENV-000014: Falling back to Java Reflection for bean-discovery-mode="annotated" discovery. Add org.jboss:jandex to the classpath to speed-up startup.
+02-Dec-2026 08:07:28.465 INFO [main] org.jboss.weld.environment.tomcat.TomcatContainer.initialize WELD-ENV-001100: Tomcat 7+ detected, CDI injection will be available in Servlets, Filters and Listeners.
+02-Dec-2026 08:07:28.643 INFO [main] com.sun.faces.config.ConfigureListener.contextInitialized Inicializando Mojarra 2.3.9 ( 20190401-1936 77894020e94a338c9701619b7ef6e9871c5a9079) para el contexto '/web2'
+02-Dec-2026 08:07:29.337 INFO [main] org.primefaces.webapp.PostConstructApplicationEventListener.processEvent Running on PrimeFaces 12.0.0
+02-Dec-2026 08:07:29.651 INFO [main] org.apache.catalina.startup.Catalina.start Server startup in [3270] milliseconds

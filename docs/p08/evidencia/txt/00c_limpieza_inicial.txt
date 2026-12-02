@@ -1,0 +1,17 @@
+== Borrando lecturas y alertas de prueba (origen = manual) ==
+BEGIN
+DELETE 4658
+DELETE 121
+DELETE 4
+DELETE 4021
+COMMIT
+         dato          | total 
+-----------------------+-------
+ lecturas restantes    |     2
+ alertas restantes     |     0
+ anotaciones restantes |     1
+ eventos iot restantes |     0
+(4 rows)
+
+== Eliminando carpetas generadas (target/, api-spring/target/, frontend-angular/dist/) ==
+Limpieza terminada.

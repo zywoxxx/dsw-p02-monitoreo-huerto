@@ -29,7 +29,7 @@ BASE = os.environ.get("BASE_URL", "http://localhost:8080/web2")
 PSQL = os.environ.get("PSQL_CMD", "docker exec -i dsw-p02-huerto-db psql -U huerto_app -d huerto_db")
 DOCKER = os.environ.get("DOCKER", "docker")
 IMG = Path(os.environ["IMG_DIR"]) if os.environ.get("IMG_DIR") else ROOT / "docs" / "p03" / "evidencia" / "img"
-TXT = ROOT / "docs" / "p03" / "evidencia" / "txt"
+TXT = Path(os.environ["EVID_DIR"]) if os.environ.get("EVID_DIR") else ROOT / "docs" / "p03" / "evidencia" / "txt"
 IMG.mkdir(parents=True, exist_ok=True)
 TXT.mkdir(parents=True, exist_ok=True)
 

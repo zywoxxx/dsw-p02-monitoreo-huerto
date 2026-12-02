@@ -1,0 +1,66 @@
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+   base    |  usuario   
+-----------+------------
+ huerto_db | huerto_app
+(1 row)
+
+ table_name 
+------------
+ alerta
+ anotacion
+ evento_iot
+ lectura
+ sensor
+ umbral
+ variable
+ zona
+(8 rows)
+
+  entidad  | registros 
+-----------+-----------
+ zona      |         2
+ variable  |         4
+ sensor    |         5
+ umbral    |         5
+ lectura   |         7
+ alerta    |         2
+ anotacion |         4
+(7 rows)
+
+  id  |    codigo     |       variable       |  zona  | valor | unidad |  origen  |          observacion          |         registrado_en         | alerta 
+------+---------------+----------------------+--------+-------+--------+----------+-------------------------------+-------------------------------+--------
+ 4506 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 32.00 | C      | manual   | [prueba] P03 limite superior  | 2026-12-02 14:07:50.009318+00 | 
+ 4505 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 15.00 | C      | manual   | [prueba] P03 limite inferior  | 2026-12-02 14:07:49.125751+00 | 
+ 4504 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 10.00 | C      | manual   | [prueba] P03 alerta baja      | 2026-12-02 14:07:47.607069+00 | BAJA
+ 4503 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 38.00 | C      | manual   | [prueba] P03 alerta alta      | 2026-12-02 14:07:45.889896+00 | ALTA
+ 4502 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 25.50 | C      | manual   | [prueba] P03 lectura valida   | 2026-12-02 14:07:43.568698+00 | 
+    2 | SEN-A-HSUE-01 | Humedad de suelo     | Cama A | 55.00 | %      | simulado | Carga inicial del laboratorio | 2026-09-12 00:24:51.395115+00 | 
+    1 | SEN-A-TEMP-01 | Temperatura ambiente | Cama A | 24.50 | C      | simulado | Carga inicial del laboratorio | 2026-09-12 00:24:51.395115+00 | 
+(7 rows)
+
+ id  |    codigo     | nivel |                               mensaje                               | atendida | atendida_en | atendida_por |           creada_en           
+-----+---------------+-------+---------------------------------------------------------------------+----------+-------------+--------------+-------------------------------
+ 244 | SEN-A-TEMP-01 | BAJA  | Temperatura ambiente en Cama A: 10 C por debajo del minimo 15.00 C. | f        |             |              | 2026-12-02 14:07:47.607069+00
+ 243 | SEN-A-TEMP-01 | ALTA  | Temperatura ambiente en Cama A: 38 C por encima del maximo 32.00 C. | f        |             |              | 2026-12-02 14:07:45.889896+00
+(2 rows)
+
+ id |     zona      |  autor_rol   |                                                                                                                                                    texto                                                                                                                                                     | lectura_id |           creada_en           
+----+---------------+--------------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+------------+-------------------------------
+ 71 | Invernadero 1 | COORDINACION | [prueba] revision de coordinacion (P03)                                                                                                                                                                                                                                                                      |            | 2026-12-02 14:08:05.398561+00
+ 70 | Cama A        | OBSERVADOR   | [prueba] xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx |            | 2026-12-02 14:08:02.081368+00
+ 69 | Cama A        | OBSERVADOR   | [prueba] Hojas con manchas en la cama A (P03)                                                                                                                                                                                                                                                                |            | 2026-12-02 14:08:00.462246+00
+  1 | Cama A        | RESPONSABLE  | Sensores instalados y calibrados con datos ficticios de laboratorio.                                                                                                                                                                                                                                         |            | 2026-09-12 00:24:51.395115+00
+(4 rows)
+
+ id | dispositivo | transporte | estado | motivo | valor_recibido | instante_dispositivo | recibido_en | lectura_id 
+----+-------------+------------+--------+--------+----------------+----------------------+-------------+------------
+(0 rows)
+
+ dispositivo | estado | eventos | ultimo 
+-------------+--------+---------+--------
+(0 rows)
+

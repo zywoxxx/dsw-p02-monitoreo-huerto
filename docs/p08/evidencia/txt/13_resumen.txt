@@ -1,0 +1,11 @@
+verify-module.sh ALL (M06) - 2026-12-02T08:15:45-06:00 - commit 1984699
+VERIFICADO    | El arbol de trabajo esta limpio: la evidencia corresponde al commit 1984699
+VERIFICADO    | PostgreSQL en Docker responde (healthy)
+VERIFICADO    | Puertos 8081, 4200 y 80 libres
+VERIFICADO    | M02 (web1.war desde 832f377) -> RESULTADO: VERIFICADO (evidencia en m02/txt)
+VERIFICADO    | M03 (web2.war) -> RESULTADO: VERIFICADO (evidencia en m03/)
+VERIFICADO    | M05 (contrato, navegador, JUnit, Karma) -> RESULTADO: VERIFICADO (evidencia en m05/)
+VERIFICADO    | P07 (telemetria, seguridad) -> RESULTADO: VERIFICADO (evidencia en p07/)
+VERIFICADO    | Pila Docker: seis contenedores sanos, cabeceras de nginx, dashboard con telemetria y sin errores de consola
+VERIFICADO    | Recuperacion: 503 con la base detenida y 200 al volver, sin reiniciar la API
+Fallos: 0
