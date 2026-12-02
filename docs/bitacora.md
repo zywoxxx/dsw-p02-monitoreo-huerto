@@ -69,6 +69,8 @@ Hora local America/Mexico_City (UTC-6). Un resultado fallido se registra tal cua
 
 | 56 | 2026-12-02 08:50 | verify-all.sh | Revision de la evidencia de la corrida 54 | Las capturas de M05 y P07 quedaron en `m05/txt/m05/img` y `p07/txt/p07/img` en lugar de `m05/img` y `p07/img`. | En una asignacion de prefijo (`EVID="$EVID/p07/txt" IMG="$EVID/p07/img" cmd`) bash evalua las asignaciones en orden y la segunda ya ve el `EVID` reasignado. | Variables intermedias en el verificador; las capturas se movieron a su carpeta y las rutas en los `.txt` se corrigieron. Sin efecto en los resultados. |
 
+| 57 | 2026-12-02 09:00 | release.sh / gh release | Release 1.0.0 sobre el commit etiquetado `v1.0.0` (df152b8) | `release/huerto-1.0.0.zip` (48 archivos, 35.8 MB, SHA-256 060a21d3...) publicado en GitHub Releases con sus notas; `VERSION.txt` lleva el commit. La primera construccion (sobre 1984699, antes del commit de cierre) se descarto para que el zip corresponda al commit etiquetado. | El codigo de ambos commits es el mismo; el de cierre solo agrega docs y evidencia. | Regenerar `08_release.txt` y el informe; ultimo commit de documentos. |
+
 ## Pruebas pendientes o no verificadas (declaracion honesta)
 
 P06 (ver tambien `docs/p06/verificacion.md`): **NO_VERIFICADO** MQTT con TLS y ACL por tema; varias instancias de la API en el mismo broker. **PENDIENTE** retencion de `evento_iot`; reproduccion por otro integrante.

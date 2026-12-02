@@ -1,7 +1,17 @@
-release 1.0.0 - 2026-12-02T08:20:05-06:00 - scripts/release.sh
--rw-r--r-- 1 <USUARIO> 197609 35827961 Dec  2 08:19 <REPO>/release/huerto-1.0.0.zip
-archivos: 48; sha256 del zip: b210a471703de2246b507e2270383424c2c6bb71a1834c74b627386d890acf0c
+release 1.0.0 - 2026-12-02T08:23:28-06:00 - scripts/release.sh sobre v1.0.0 (df152b8)
+-rw-r--r-- 1 <USUARIO> 197609 35828050 Dec  2 08:22 <REPO>/release/huerto-1.0.0.zip
+archivos: 48; sha256 del zip: 060a21d3ece45aa2898eae6182f4e55333659be3e2f9affc813219bd4e7f6c99
 Listo: release/huerto-1.0.0.zip
+
+== VERSION.txt
+PR09 Monitoreo de huerto o ambiente - release 1.0.0
+commit: df152b8e64690e357f3300e25b93b381205e30d7
+fecha: 2026-12-02T08:22:54-06:00
+equipo: DSW-E01 (DSW-19559, Universidad Veracruzana, region Orizaba-Cordoba)
+contenido: api-spring.jar (Spring Boot 2.7.18, Java 11), web2.war (JSF 2.3, Tomcat 9), cliente Angular 16 compilado,
+           sql/ (esquema, semilla, migraciones idempotentes), docker/ (compose, Dockerfiles, mosquitto, simulador),
+           scripts de verificacion y limpieza, guias (docs/).
+sin secretos: docker/.env no se incluye; copie docker/.env.example y defina JWT_SECRET, IOT_CLAVE, MQTT_* y POSTGRES_*.
 
 == contenido (primer nivel)
 LICENSE-NOTA.txt
@@ -19,9 +29,13 @@ web2.war
 == SHA256SUMS.txt (primeras lineas)
 2b835ea19a1c883bbcac8d351f16e52b922ed23c0e72d583366c49a614877eca *./LICENSE-NOTA.txt
 66bd7e77295a7d58a00e6c395c6235d4baea7a9dbbaa2bc6eb0f79df8facd80c *./README.md
-083c23ba718f333c4642ab58f7c6e1d977ad25fc6cbdfff49123e3fdfb39baf0 *./VERSION.txt
+631016af2e4793a65cc28574ff47f630299f4ed8616c32a90cb1e68298a85a48 *./VERSION.txt
 e72f27a9ed762b7f94e2553503d381dd61cbd7b9d4665afe10e392daf2cdcfeb *./api-spring/Dockerfile
-41abbae9c04bece1b550408ba71d182723ec8c5e50bebb603ba7da2196db213a *./api-spring/api-spring.jar
+fc86302764a4da41bfbcb5e0eb35ca654e139774ac1b6cf54863148694647f40 *./api-spring/api-spring.jar
 b1deab71d9c50ba7989a4005619c441fbcc2d42cc328c6ee97524dd3d2dee373 *./docker/.env.example
 d264a0008b9ed44c42501f1869327249fba4799dc363193fcaf28ed3153a0ace *./docker/docker-compose.yml
 7967616b053556f9e27d1b4fb66558c5e1430802ea8feda86e5d644bebff1784 *./docker/mosquitto/entrypoint.sh
+
+== GitHub Releases
+https://github.com/zywoxxx/dsw-p02-monitoreo-huerto/releases/tag/v1.0.0
+huerto-1.0.0.zip 35828050 bytes
