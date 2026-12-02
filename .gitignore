@@ -31,3 +31,6 @@ docker/pgdata/
 
 # Python
 __pycache__/
+.worktree-p02/
+docs/entrega/*.zip
+docs/entrega/P0*_EQUIPO_01/

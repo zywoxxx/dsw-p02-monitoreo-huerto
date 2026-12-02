@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-#  verify-module.sh <M02|M03|M04|M05|P06|P07>  -  Verificacion reproducible del incremento
+#  verify-module.sh <M02|M03|M04|M05|P06|P07|M06|ALL>  -  Verificacion reproducible del incremento
 #
 #  M02 (P02, JSP/Servlet, WAR web1): build -> WAR -> PostgreSQL -> Tomcat -> protocolo HTTP con curl.
 #  M03 (P03, JSF/PrimeFaces, WAR web2): build -> WAR -> PostgreSQL -> Tomcat (reinicio limpio) ->
@@ -9,6 +9,8 @@
 #  P06 (fuente IoT simulada, MQTT y dashboard) y P07 (seguridad, pruebas y despliegue): delegan en
 #       scripts/verify-p06.sh y scripts/verify-p07.sh. (La guia de la EE llama M05 al modulo de P06 y P07;
 #       aqui M05 ya identificaba la verificacion de P05.)
+#  M06 / ALL (P08, cierre): scripts/verify-all.sh corre M02 (desde el historial), M03, M05 y P07 en secuencia
+#       sobre el mismo commit, mas la pila Docker y una prueba de recuperacion; evidencia en docs/p08/evidencia.
 #  M05 (P05, integracion Angular - Spring Boot - PostgreSQL): delega en scripts/verify-m05.sh
 #       (mismos pasos que M04 mas la migracion sql/04; evidencia en docs/p05/evidencia).
 #  Cada paso deja su salida en docs/<evidencia>/txt/ y se marca VERIFICADO o NO_VERIFICADO.
@@ -32,10 +34,13 @@ case "$MODULO" in
   M03) WAR=web2; EVID="$ROOT/docs/p03/evidencia/txt" ;;
   M04) exec bash "$ROOT/scripts/verify-m04.sh" ;;
   M05) exec bash "$ROOT/scripts/verify-m05.sh" ;;
+  M06|ALL) exec bash "$ROOT/scripts/verify-all.sh" ;;
   P06) exec bash "$ROOT/scripts/verify-p06.sh" ;;
   P07) exec bash "$ROOT/scripts/verify-p07.sh" ;;
-  *) echo "Modulo no reconocido: $MODULO (usa M02, M03, M04, M05, P06 o P07)"; exit 2 ;;
+  *) echo "Modulo no reconocido: $MODULO (usa M02, M03, M04, M05, P06, P07 o M06/ALL)"; exit 2 ;;
 esac
+# EVID_OVERRIDE permite dejar la evidencia en otra carpeta (verify-all.sh la usa para no pisar la de P03)
+EVID="${EVID_OVERRIDE:-$EVID}"
 BASE_URL="${BASE_URL:-http://localhost:8080/$WAR}"
 mkdir -p "$EVID"
 FALLOS=0
